@@ -1,0 +1,20 @@
+@use '../../../styles/variables' as *;
+// login.component.scss
+:host {
+    display: block; // o host é inline por padrão
+}
+
+.login-bg {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 60% 60% at 0% 0%, $azul-escuro 0%, transparent 100%),
+      radial-gradient(ellipse 60% 60% at 100% 0%, $azul-claro 0%, transparent 100%),
+      white;
+    background-size: cover;
+    background-position: center;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+}
