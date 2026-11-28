@@ -2,7 +2,9 @@
     <app-sidebar (collapsedChange)="isSidebarCollapsed = $event" (newTransactionRequested)="openNewTransactionModal()"></app-sidebar>
     <section class="system-content" aria-label="Conteúdo principal">
         <div class="content-card shadow-lg border-0 rounded-5">
-            <router-outlet></router-outlet>
+            <div class="content-scroll">
+                <router-outlet></router-outlet>
+            </div>
         </div>
     </section>
 </main>

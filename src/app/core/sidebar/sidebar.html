@@ -1,4 +1,5 @@
-<aside class="sidebar" [class.is-collapsed]="isCollapsed" aria-label="Navegação principal">
+<div class="sidebar-container">
+<aside #sidebarContent class="sidebar" [class.is-collapsed]="isCollapsed" aria-label="Navegação principal" (scroll)="onSidebarScroll($event)">
     <div class="sidebar-header">
         <a routerLink="/app/dashboard" class="sidebar-wordmark" aria-label="Billy - visão geral">
             <img src="Billy.svg" alt="Billy">
@@ -52,6 +53,29 @@
                 </div>
             </div>
         </div>
+        <div class="sidebar-dropdown">
+            <button type="button" class="sidebar-link dropdown-trigger" [class.is-expanded]="isReportsOpen" (click)="toggleReports()" [attr.aria-expanded]="isReportsOpen">
+                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                <span>Relatórios</span>
+                <i class="bi bi-chevron-down dropdown-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-panel" [class.is-open]="isReportsOpen">
+                <div class="dropdown-content">
+                    <a routerLink="/app/trial-balance" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                        <span>Balancete</span>
+                    </a>
+                    <a routerLink="/app/balance-sheet" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-bank" aria-hidden="true"></i>
+                        <span>Balanço patrimonial</span>
+                    </a>
+                    <a routerLink="/app/income-statement" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                        <span>Demonstrativo do resultado</span>
+                    </a>
+                </div>
+            </div>
+        </div>
         <a routerLink="/app/settings" routerLinkActive="is-active" class="sidebar-link">
             <i class="bi bi-gear" aria-hidden="true"></i>
             <span>Configuração</span>
@@ -65,3 +89,6 @@
         </a>
     </div>
 </aside>
+    <span class="scroll-cue scroll-cue-top" [class.is-visible]="canScrollUp" aria-hidden="true">•••</span>
+    <span class="scroll-cue scroll-cue-bottom" [class.is-visible]="canScrollDown" aria-hidden="true">•••</span>
+</div>

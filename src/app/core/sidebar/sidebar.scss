@@ -3,19 +3,60 @@
 :host {
     display: block;
     min-width: 0;
-    height: 100%;
+    align-self: start;
+    position: sticky;
+    top: 3rem;
+    height: calc(100vh - 6rem);
     overflow: hidden;
+}
+
+.sidebar-container {
+    position: relative;
+    height: 100%;
 }
 
 .sidebar {
     display: flex;
     flex-direction: column;
     width: 100%;
-    min-height: 100%;
+    height: 100%;
+    min-height: 0;
     padding: 2rem 1rem;
     background: transparent;
     border-radius: 1.5rem;
     box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+
+.scroll-cue {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    color: $azul-escuro;
+    font-size: .9rem;
+    letter-spacing: .2rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity .2s ease;
+}
+
+.scroll-cue.is-visible {
+    opacity: .72;
+}
+
+.scroll-cue-top {
+    top: .35rem;
+}
+
+.scroll-cue-bottom {
+    bottom: .35rem;
 }
 
 .sidebar-header {
@@ -213,5 +254,12 @@
     to {
         transform: translateX(0);
         opacity: 1;
+    }
+}
+
+@media (max-width: 767.98px) {
+    :host {
+        top: 1rem;
+        height: calc(100vh - 2rem);
     }
 }

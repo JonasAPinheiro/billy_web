@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
@@ -7,13 +7,21 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './sidebar.scss',
   templateUrl: './sidebar.html',
 })
-export class Sidebar {
+export class Sidebar implements AfterViewInit {
   isCollapsed = false;
   isRegistrationsOpen = false;
   isAccountingBooksOpen = false;
+  isReportsOpen = false;
+  canScrollUp = false;
+  canScrollDown = false;
 
   @Output() collapsedChange = new EventEmitter<boolean>();
   @Output() newTransactionRequested = new EventEmitter<void>();
+  @ViewChild('sidebarContent') private sidebarContent?: ElementRef<HTMLElement>;
+
+  ngAfterViewInit(): void {
+    this.scheduleScrollIndicatorUpdate();
+  }
 
   toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
@@ -21,9 +29,11 @@ export class Sidebar {
     if (this.isCollapsed) {
       this.isRegistrationsOpen = false;
       this.isAccountingBooksOpen = false;
+      this.isReportsOpen = false;
     }
 
     this.collapsedChange.emit(this.isCollapsed);
+    this.scheduleScrollIndicatorUpdate();
   }
 
   toggleRegistrations(): void {
@@ -31,8 +41,11 @@ export class Sidebar {
 
     if (this.isRegistrationsOpen) {
       this.isAccountingBooksOpen = false;
+      this.isReportsOpen = false;
       this.expandSidebar();
     }
+
+    this.scheduleScrollIndicatorUpdate();
   }
 
   toggleAccountingBooks(): void {
@@ -40,12 +53,36 @@ export class Sidebar {
 
     if (this.isAccountingBooksOpen) {
       this.isRegistrationsOpen = false;
+      this.isReportsOpen = false;
       this.expandSidebar();
     }
+
+    this.scheduleScrollIndicatorUpdate();
+  }
+
+  toggleReports(): void {
+    this.isReportsOpen = !this.isReportsOpen;
+
+    if (this.isReportsOpen) {
+      this.isRegistrationsOpen = false;
+      this.isAccountingBooksOpen = false;
+      this.expandSidebar();
+    }
+
+    this.scheduleScrollIndicatorUpdate();
   }
 
   requestNewTransaction(): void {
     this.newTransactionRequested.emit();
+  }
+
+  onSidebarScroll(event: Event): void {
+    this.updateScrollIndicators(event.target as HTMLElement);
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.scheduleScrollIndicatorUpdate();
   }
 
   private expandSidebar(): void {
@@ -55,5 +92,18 @@ export class Sidebar {
 
     this.isCollapsed = false;
     this.collapsedChange.emit(false);
+  }
+
+  private scheduleScrollIndicatorUpdate(): void {
+    window.setTimeout(() => this.updateScrollIndicators(), 400);
+  }
+
+  private updateScrollIndicators(element = this.sidebarContent?.nativeElement): void {
+    if (!element) {
+      return;
+    }
+
+    this.canScrollUp = element.scrollTop > 2;
+    this.canScrollDown = element.scrollTop + element.clientHeight < element.scrollHeight - 2;
   }
 }

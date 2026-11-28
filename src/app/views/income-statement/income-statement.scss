@@ -1,0 +1,52 @@
+@use '../../../styles/variables' as *;
+
+.income-table-wrapper {
+    overflow: hidden;
+    background: rgba(white, .62);
+}
+
+.income-table-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+}
+
+.income-table-wrapper thead tr {
+    background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
+}
+
+.income-table-wrapper thead th,
+.income-table-wrapper tbody td,
+.statement-section th {
+    padding: 1rem 1.25rem;
+}
+
+.income-table-wrapper thead th {
+    color: $azul-escuro;
+    font-weight: 700;
+    background: transparent;
+}
+
+.income-table-wrapper th:last-child,
+.income-table-wrapper td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.statement-section th {
+    color: $azul-escuro;
+    font-family: $titulo-font;
+    font-size: .95rem;
+    background: rgba($azul-claro, .06);
+}
+
+.subtotal-row td {
+    color: #85919a;
+    font-weight: 700;
+}
+
+.net-result-row td {
+    color: $azul-escuro;
+    background: linear-gradient(180deg, rgba($azul-claro, .12), transparent);
+    border-bottom: 0;
+}

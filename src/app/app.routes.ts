@@ -10,6 +10,9 @@ import { Settings } from './views/settings/settings';
 import { OpeningBalance } from './views/opening-balance/opening-balance';
 import { JournalBook } from './views/journal-book/journal-book';
 import { LedgerBook } from './views/ledger-book/ledger-book';
+import { TrialBalance } from './views/trial-balance/trial-balance';
+import { BalanceSheet } from './views/balance-sheet/balance-sheet';
+import { IncomeStatement } from './views/income-statement/income-statement';
 
 export const routes: Routes = [
     { path: 'login', component: Login },
@@ -24,6 +27,9 @@ export const routes: Routes = [
             { path: 'opening-balance', component: OpeningBalance },
             { path: 'journal-book', component: JournalBook },
             { path: 'ledger-book', component: LedgerBook },
+            { path: 'trial-balance', component: TrialBalance },
+            { path: 'balance-sheet', component: BalanceSheet },
+            { path: 'income-statement', component: IncomeStatement },
             { path: 'reports', component: Reports },
             { path: 'settings', component: Settings },
             { path: '', pathMatch: 'full', redirectTo: 'chart-of-accounts' }
