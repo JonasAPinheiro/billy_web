@@ -1,0 +1,8 @@
+<main class="system-shell" [class.is-sidebar-collapsed]="isSidebarCollapsed">
+    <app-sidebar (collapsedChange)="isSidebarCollapsed = $event"></app-sidebar>
+    <section class="system-content" aria-label="Conteúdo principal">
+        <div class="content-card shadow-lg border-0 rounded-5">
+            <router-outlet></router-outlet>
+        </div>
+    </section>
+</main>
