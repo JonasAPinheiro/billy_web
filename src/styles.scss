@@ -13,6 +13,12 @@ $cor-texto: #083551;
 
 @import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@800&family=Nunito:wght@400&display=swap');
 
+:root {
+    --bs-body-color: #{$cor-texto};
+    --bs-emphasis-color: #{$cor-texto};
+    --bs-heading-color: #{$cor-texto};
+}
+
 body {
     font-family: $texto-font;
     font-weight: 400;
