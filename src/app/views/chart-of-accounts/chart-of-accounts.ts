@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { AccountTable } from './account-table/account-table';
 import { NewAccountModal } from './new-account-modal/new-account-modal';
 
 @Component({
-  imports: [NewAccountModal],
+  imports: [AccountTable, NewAccountModal],
   selector: 'app-chart-of-accounts',
   styleUrl: './chart-of-accounts.scss',
   templateUrl: './chart-of-accounts.html',

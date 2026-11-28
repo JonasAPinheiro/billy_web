@@ -20,6 +20,11 @@
     white-space: nowrap;
 }
 
+app-account-table {
+    display: block;
+    margin-top: 3rem;
+}
+
 @media (max-width: 575.98px) {
     .view-header {
         align-items: stretch;

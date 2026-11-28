@@ -1,0 +1,35 @@
+@use '../../../../styles/variables' as *;
+
+.account-table-wrapper {
+    overflow: hidden;
+    background: rgba(white, .62);
+    border: 1px solid rgba($azul-escuro, .15);
+    border-radius: 1rem;
+}
+
+.account-table-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+}
+
+.account-table-wrapper thead th {
+    padding: 1rem 1.25rem;
+    color: $azul-escuro;
+    font-weight: 700;
+    white-space: nowrap;
+    background: rgba($azul-claro, .1);
+}
+
+.account-table-wrapper tbody td {
+    padding: 1.25rem;
+}
+
+.actions-column {
+    width: 1%;
+}
+
+.empty-state {
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
