@@ -1,0 +1,90 @@
+@use '../../../styles/variables' as *;
+
+:host {
+    display: block;
+}
+
+.signin-bg {
+    min-height: 100vh;
+    gap: 5rem;
+    background:
+      radial-gradient(ellipse 60% 60% at 0% 0%, $azul-escuro 0%, transparent 100%),
+      radial-gradient(ellipse 60% 60% at 100% 0%, $azul-claro 0%, transparent 100%),
+      white;
+    background-size: cover;
+    background-position: center;
+}
+
+.signin-card {
+    width: 100%;
+    max-width: 680px;
+}
+
+.signin-bg .brand {
+    max-width: 100%;
+}
+
+.signin-bg .brand-logo {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.signin-card .btn-primary {
+    --bs-btn-bg: #{$azul-escuro};
+    --bs-btn-border-color: #{$azul-escuro};
+    --bs-btn-hover-bg: #{$azul-escuro};
+    --bs-btn-hover-border-color: #{$azul-escuro};
+    --bs-btn-active-bg: #{$azul-escuro};
+    --bs-btn-active-border-color: #{$azul-escuro};
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-right: 3rem;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .75rem;
+    padding: 0;
+    color: $azul-claro;
+    background: transparent;
+    border: 0;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.password-toggle.is-visible {
+    color: $azul-escuro;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid $azul-escuro;
+    outline-offset: 2px;
+}
+
+.plan-default-fieldset,
+.plan-default-fieldset .form-check-label {
+    color: var(--bs-secondary-color);
+}
+
+.signin-card-body {
+    padding: 2rem;
+}
+
+@media (max-width: 767.98px) {
+    .signin-bg {
+        gap: 2rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .signin-card-body {
+        padding: 3.5rem;
+    }
+}

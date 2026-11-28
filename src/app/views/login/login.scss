@@ -29,6 +29,35 @@
     --bs-btn-active-border-color: #{$azul-escuro};
 }
 
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-right: 3rem;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .75rem;
+    padding: 0;
+    color: $azul-claro;
+    background: transparent;
+    border: 0;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.password-toggle.is-visible {
+    color: $azul-escuro;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid $azul-escuro;
+    outline-offset: 2px;
+}
+
 .login-card-body {
     padding: 2rem;
 }
