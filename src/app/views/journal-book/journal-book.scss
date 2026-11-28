@@ -14,8 +14,6 @@
 .journal-table-wrapper {
     overflow: hidden;
     background: rgba(white, .62);
-    border: 1px solid rgba($azul-escuro, .15);
-    border-radius: 1rem;
 }
 
 .journal-table-wrapper .table {
@@ -24,12 +22,16 @@
     --bs-table-border-color: rgba($azul-escuro, .12);
 }
 
+.journal-table-wrapper thead tr {
+    background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
+}
+
 .journal-table-wrapper thead th {
     padding: 1rem 1.25rem;
     color: $azul-escuro;
     font-weight: 700;
     white-space: nowrap;
-    background: rgba($azul-claro, .1);
+    background: transparent;
 }
 
 .journal-table-wrapper tbody td {

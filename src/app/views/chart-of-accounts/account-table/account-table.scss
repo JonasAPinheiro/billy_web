@@ -3,8 +3,6 @@
 .account-table-wrapper {
     overflow: hidden;
     background: rgba(white, .62);
-    border: 1px solid rgba($azul-escuro, .15);
-    border-radius: 1rem;
 }
 
 .account-table-wrapper .table {
@@ -13,12 +11,16 @@
     --bs-table-border-color: rgba($azul-escuro, .12);
 }
 
+.account-table-wrapper thead tr {
+    background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
+}
+
 .account-table-wrapper thead th {
     padding: 1rem 1.25rem;
     color: $azul-escuro;
     font-weight: 700;
     white-space: nowrap;
-    background: rgba($azul-claro, .1);
+    background: transparent;
 }
 
 .account-table-wrapper tbody td {

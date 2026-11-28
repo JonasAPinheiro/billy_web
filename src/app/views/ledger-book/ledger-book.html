@@ -1,2 +1,57 @@
 <h1 class="h3 mb-2">Livro razão</h1>
-<p class="mb-0">Consulte a movimentação detalhada de cada conta contábil.</p>
+<p class="mb-4">Consulte a movimentação detalhada de cada conta contábil.</p>
+
+<section class="ledger-filter" aria-label="Filtros do livro razão">
+    <div class="filter-field">
+        <label for="ledger-start-date" class="form-label">Data de início</label>
+        <input id="ledger-start-date" type="date" class="form-control">
+    </div>
+    <div class="filter-field">
+        <label for="ledger-end-date" class="form-label">Data de fim</label>
+        <input id="ledger-end-date" type="date" class="form-control">
+    </div>
+    <div class="filter-field">
+        <label for="ledger-account" class="form-label">Conta</label>
+        <select id="ledger-account" class="form-select" [(ngModel)]="selectedAccountId">
+            @for (account of accounts; track account.id) {
+                <option [value]="account.id">{{ account.name }}</option>
+            }
+        </select>
+    </div>
+</section>
+
+<h2 class="h4 ledger-account-title">{{ selectedAccountLabel }}</h2>
+
+<div class="table-responsive ledger-table-wrapper">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Débito</th>
+                <th scope="col">Crédito</th>
+                <th scope="col">Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="opening-balance-row">
+                <td>—</td>
+                <td><strong>Saldo anterior</strong></td>
+                <td>—</td>
+                <td>—</td>
+                <td>R$ 0,00</td>
+            </tr>
+            <tr>
+                <td>15/01/2026</td>
+                <td>Integralização de capital</td>
+                <td>R$ 100,01</td>
+                <td>—</td>
+                <td>R$ 100,01 D</td>
+            </tr>
+            <tr class="closing-balance-row">
+                <td colspan="4"><strong>Saldo final do período</strong></td>
+                <td><strong>R$ 100,01 D</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

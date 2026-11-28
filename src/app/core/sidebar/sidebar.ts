@@ -28,13 +28,32 @@ export class Sidebar {
 
   toggleRegistrations(): void {
     this.isRegistrationsOpen = !this.isRegistrationsOpen;
+
+    if (this.isRegistrationsOpen) {
+      this.isAccountingBooksOpen = false;
+      this.expandSidebar();
+    }
   }
 
   toggleAccountingBooks(): void {
     this.isAccountingBooksOpen = !this.isAccountingBooksOpen;
+
+    if (this.isAccountingBooksOpen) {
+      this.isRegistrationsOpen = false;
+      this.expandSidebar();
+    }
   }
 
   requestNewTransaction(): void {
     this.newTransactionRequested.emit();
+  }
+
+  private expandSidebar(): void {
+    if (!this.isCollapsed) {
+      return;
+    }
+
+    this.isCollapsed = false;
+    this.collapsedChange.emit(false);
   }
 }

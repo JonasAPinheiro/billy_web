@@ -1,0 +1,60 @@
+@use '../../../styles/variables' as *;
+
+.ledger-filter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: rgba($azul-claro, .14);
+    border: 1px solid rgba($azul-escuro, .25);
+    border-radius: 1rem;
+}
+
+.ledger-account-title {
+    margin-bottom: 1.25rem;
+}
+
+.ledger-table-wrapper {
+    overflow: hidden;
+    background: rgba(white, .62);
+}
+
+.ledger-table-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+}
+
+.ledger-table-wrapper thead tr {
+    background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
+}
+
+.ledger-table-wrapper thead th {
+    padding: 1rem 1.25rem;
+    color: $azul-escuro;
+    font-weight: 700;
+    white-space: nowrap;
+    background: transparent;
+}
+
+.ledger-table-wrapper tbody td {
+    padding: 1.1rem 1.25rem;
+    white-space: nowrap;
+}
+
+.opening-balance-row td {
+    color: #9aa3aa;
+}
+
+.closing-balance-row td {
+    color: #85919a;
+    background: linear-gradient(180deg, rgba(#6c757d, .05), transparent);
+    border-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+    .ledger-filter {
+        grid-template-columns: 1fr;
+    }
+}

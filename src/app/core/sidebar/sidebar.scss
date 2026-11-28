@@ -88,6 +88,7 @@
     align-items: center;
     min-width: 0;
     width: 100%;
+    box-sizing: border-box;
     gap: .75rem;
     padding: .8rem 1rem;
     color: $cor-texto;
