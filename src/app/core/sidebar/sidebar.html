@@ -14,10 +14,25 @@
             <i class="bi bi-journal-plus" aria-hidden="true"></i>
             <span>Novo lançamento</span>
         </button>
-        <a routerLink="/app/chart-of-accounts" routerLinkActive="is-active" class="sidebar-link">
-            <i class="bi bi-diagram-3" aria-hidden="true"></i>
-            <span>Plano de contas</span>
-        </a>
+        <div class="sidebar-dropdown">
+            <button type="button" class="sidebar-link dropdown-trigger" [class.is-expanded]="isRegistrationsOpen" (click)="toggleRegistrations()" [attr.aria-expanded]="isRegistrationsOpen">
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                <span>Cadastros</span>
+                <i class="bi bi-chevron-down dropdown-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-panel" [class.is-open]="isRegistrationsOpen">
+                <div class="dropdown-content">
+                    <a routerLink="/app/chart-of-accounts" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                        <span>Plano de contas</span>
+                    </a>
+                    <a routerLink="/app/opening-balance" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-clipboard-data" aria-hidden="true"></i>
+                        <span>Balancete inicial</span>
+                    </a>
+                </div>
+            </div>
+        </div>
         <a routerLink="/app/settings" routerLinkActive="is-active" class="sidebar-link">
             <i class="bi bi-gear" aria-hidden="true"></i>
             <span>Configuração</span>

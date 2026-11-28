@@ -9,13 +9,23 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class Sidebar {
   isCollapsed = false;
+  isRegistrationsOpen = false;
 
   @Output() collapsedChange = new EventEmitter<boolean>();
   @Output() newTransactionRequested = new EventEmitter<void>();
 
   toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
+
+    if (this.isCollapsed) {
+      this.isRegistrationsOpen = false;
+    }
+
     this.collapsedChange.emit(this.isCollapsed);
+  }
+
+  toggleRegistrations(): void {
+    this.isRegistrationsOpen = !this.isRegistrationsOpen;
   }
 
   requestNewTransaction(): void {
