@@ -1,13 +1,23 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Sidebar } from '../sidebar/sidebar';
+import { NewTransactionModal } from '../../views/transactions/new-transaction-modal/new-transaction-modal';
 
 @Component({
-  imports: [RouterOutlet, Sidebar],
+  imports: [RouterOutlet, Sidebar, NewTransactionModal],
   selector: 'app-main-layout',
   styleUrl: './main-layout.scss',
   templateUrl: './main-layout.html',
 })
 export class MainLayout {
   isSidebarCollapsed = false;
+  isNewTransactionModalOpen = false;
+
+  openNewTransactionModal(): void {
+    this.isNewTransactionModalOpen = true;
+  }
+
+  closeNewTransactionModal(): void {
+    this.isNewTransactionModalOpen = false;
+  }
 }

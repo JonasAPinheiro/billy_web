@@ -10,25 +10,17 @@
     </div>
 
     <nav class="sidebar-nav">
-        <a routerLink="/app/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
-            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
-            <span>Visão geral</span>
-        </a>
-        <a routerLink="/app/transactions" routerLinkActive="is-active" class="sidebar-link">
-            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-            <span>Lançamentos</span>
-        </a>
+        <button type="button" class="sidebar-link" (click)="requestNewTransaction()">
+            <i class="bi bi-journal-plus" aria-hidden="true"></i>
+            <span>Novo lançamento</span>
+        </button>
         <a routerLink="/app/chart-of-accounts" routerLinkActive="is-active" class="sidebar-link">
             <i class="bi bi-diagram-3" aria-hidden="true"></i>
             <span>Plano de contas</span>
         </a>
-        <a routerLink="/app/reports" routerLinkActive="is-active" class="sidebar-link">
-            <i class="bi bi-bar-chart" aria-hidden="true"></i>
-            <span>Relatórios</span>
-        </a>
         <a routerLink="/app/settings" routerLinkActive="is-active" class="sidebar-link">
             <i class="bi bi-gear" aria-hidden="true"></i>
-            <span>Configurações</span>
+            <span>Configuração</span>
         </a>
     </nav>
 

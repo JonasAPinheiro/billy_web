@@ -11,9 +11,14 @@ export class Sidebar {
   isCollapsed = false;
 
   @Output() collapsedChange = new EventEmitter<boolean>();
+  @Output() newTransactionRequested = new EventEmitter<void>();
 
   toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
     this.collapsedChange.emit(this.isCollapsed);
+  }
+
+  requestNewTransaction(): void {
+    this.newTransactionRequested.emit();
   }
 }

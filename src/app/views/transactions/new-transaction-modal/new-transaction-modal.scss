@@ -1,0 +1,96 @@
+@use '../../../../styles/variables' as *;
+
+.transaction-modal-backdrop {
+    position: fixed;
+    z-index: 1050;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgba($cor-texto, .22);
+    backdrop-filter: blur(.25rem);
+}
+
+.transaction-modal {
+    width: min(100%, 40rem);
+    background: white;
+    animation: modal-enter .25s ease-out;
+}
+
+.transaction-modal-body {
+    padding: 2.25rem;
+}
+
+.modal-header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.modal-close {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: $cor-texto;
+    background: transparent;
+    border: 0;
+    border-radius: .5rem;
+    place-items: center;
+}
+
+.modal-close:hover {
+    color: $azul-escuro;
+    background: rgba($azul-claro, .14);
+}
+
+.form-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 2rem;
+}
+
+.save-transaction-button {
+    --bs-btn-bg: #{$azul-escuro};
+    --bs-btn-border-color: #{$azul-escuro};
+    --bs-btn-hover-bg: #{$azul-escuro};
+    --bs-btn-hover-border-color: #{$azul-escuro};
+    --bs-btn-active-bg: #{$azul-escuro};
+    --bs-btn-active-border-color: #{$azul-escuro};
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(.75rem) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .modal-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .modal-actions .btn {
+        justify-content: center;
+    }
+
+    .transaction-modal-body {
+        padding: 1.5rem;
+    }
+}

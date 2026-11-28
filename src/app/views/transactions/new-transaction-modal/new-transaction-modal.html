@@ -1,0 +1,50 @@
+<div class="transaction-modal-backdrop" (click)="close()">
+    <section class="transaction-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="new-transaction-title" (click)="$event.stopPropagation()">
+        <div class="card-body transaction-modal-body">
+            <div class="modal-header-content">
+                <h2 id="new-transaction-title" class="h4 mb-0">Novo lançamento contábil</h2>
+                <button type="button" class="modal-close" aria-label="Fechar modal" (click)="close()">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <form class="transaction-form">
+                <div class="form-fields">
+                    <div>
+                        <label for="transaction-date" class="form-label">Data do lançamento</label>
+                        <input id="transaction-date" name="transactionDate" type="date" class="form-control" required>
+                    </div>
+
+                    <div>
+                        <label for="transaction-description" class="form-label">Descrição do lançamento</label>
+                        <input id="transaction-description" name="transactionDescription" type="text" class="form-control" placeholder="Descreva o lançamento" required>
+                    </div>
+
+                    <div>
+                        <label for="debit-account" class="form-label">Conta a debitar</label>
+                        <select id="debit-account" name="debitAccount" class="form-select" required>
+                            <option value="" selected disabled>Selecione uma conta</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="credit-account" class="form-label">Conta a creditar</label>
+                        <select id="credit-account" name="creditAccount" class="form-select" required>
+                            <option value="" selected disabled>Selecione uma conta</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="transaction-amount" class="form-label">Valor</label>
+                        <input id="transaction-amount" name="transactionAmount" type="text" class="form-control" inputmode="numeric" [(ngModel)]="amount" (input)="formatAmount($event)" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancelar</button>
+                    <button type="button" class="btn btn-primary save-transaction-button">Salvar lançamento</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

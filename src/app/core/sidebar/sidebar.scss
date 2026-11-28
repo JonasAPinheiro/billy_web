@@ -83,10 +83,14 @@
     display: flex;
     align-items: center;
     min-width: 0;
+    width: 100%;
     gap: .75rem;
     padding: .8rem 1rem;
     color: $cor-texto;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
+    background: transparent;
     border: 2px solid transparent;
     border-radius: .9rem;
     transition: color .3s ease, transform .4s ease, box-shadow .3s ease;
@@ -106,6 +110,11 @@
 .sidebar-link:hover {
     color: $azul-escuro;
     transform: translateX(.2rem);
+}
+
+.sidebar-link:focus-visible {
+    outline: 2px solid $azul-escuro;
+    outline-offset: .2rem;
 }
 
 .sidebar-link.is-active {
