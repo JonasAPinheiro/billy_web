@@ -33,6 +33,25 @@
                 </div>
             </div>
         </div>
+        <div class="sidebar-dropdown">
+            <button type="button" class="sidebar-link dropdown-trigger" [class.is-expanded]="isAccountingBooksOpen" (click)="toggleAccountingBooks()" [attr.aria-expanded]="isAccountingBooksOpen">
+                <i class="bi bi-journals" aria-hidden="true"></i>
+                <span>Livros contábeis</span>
+                <i class="bi bi-chevron-down dropdown-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-panel" [class.is-open]="isAccountingBooksOpen">
+                <div class="dropdown-content">
+                    <a routerLink="/app/journal-book" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-book" aria-hidden="true"></i>
+                        <span>Livro diário</span>
+                    </a>
+                    <a routerLink="/app/ledger-book" routerLinkActive="is-active" class="sidebar-link submenu-link">
+                        <i class="bi bi-book-half" aria-hidden="true"></i>
+                        <span>Livro razão</span>
+                    </a>
+                </div>
+            </div>
+        </div>
         <a routerLink="/app/settings" routerLinkActive="is-active" class="sidebar-link">
             <i class="bi bi-gear" aria-hidden="true"></i>
             <span>Configuração</span>

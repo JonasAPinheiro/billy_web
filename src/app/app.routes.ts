@@ -8,6 +8,8 @@ import { ChartOfAccounts } from './views/chart-of-accounts/chart-of-accounts';
 import { Reports } from './views/reports/reports';
 import { Settings } from './views/settings/settings';
 import { OpeningBalance } from './views/opening-balance/opening-balance';
+import { JournalBook } from './views/journal-book/journal-book';
+import { LedgerBook } from './views/ledger-book/ledger-book';
 
 export const routes: Routes = [
     { path: 'login', component: Login },
@@ -20,6 +22,8 @@ export const routes: Routes = [
             { path: 'transactions', component: Transactions },
             { path: 'chart-of-accounts', component: ChartOfAccounts },
             { path: 'opening-balance', component: OpeningBalance },
+            { path: 'journal-book', component: JournalBook },
+            { path: 'ledger-book', component: LedgerBook },
             { path: 'reports', component: Reports },
             { path: 'settings', component: Settings },
             { path: '', pathMatch: 'full', redirectTo: 'chart-of-accounts' }

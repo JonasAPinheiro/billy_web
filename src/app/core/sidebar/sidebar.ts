@@ -10,6 +10,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class Sidebar {
   isCollapsed = false;
   isRegistrationsOpen = false;
+  isAccountingBooksOpen = false;
 
   @Output() collapsedChange = new EventEmitter<boolean>();
   @Output() newTransactionRequested = new EventEmitter<void>();
@@ -19,6 +20,7 @@ export class Sidebar {
 
     if (this.isCollapsed) {
       this.isRegistrationsOpen = false;
+      this.isAccountingBooksOpen = false;
     }
 
     this.collapsedChange.emit(this.isCollapsed);
@@ -26,6 +28,10 @@ export class Sidebar {
 
   toggleRegistrations(): void {
     this.isRegistrationsOpen = !this.isRegistrationsOpen;
+  }
+
+  toggleAccountingBooks(): void {
+    this.isAccountingBooksOpen = !this.isAccountingBooksOpen;
   }
 
   requestNewTransaction(): void {
