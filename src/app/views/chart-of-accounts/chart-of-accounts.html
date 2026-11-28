@@ -1,2 +1,14 @@
-<h1 class="h3 mb-2">Plano de contas</h1>
-<p class="mb-0">Organize as categorias financeiras utilizadas nos seus lançamentos.</p>
+<div class="view-header">
+    <div>
+        <h1 class="h3 mb-2">Plano de contas</h1>
+        <p class="mb-0">Organize as categorias financeiras utilizadas nos seus lançamentos.</p>
+    </div>
+    <button type="button" class="btn btn-primary new-account-button" (click)="openNewAccountModal()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nova conta
+    </button>
+</div>
+
+@if (isNewAccountModalOpen) {
+    <app-new-account-modal (closed)="closeNewAccountModal()"></app-new-account-modal>
+}

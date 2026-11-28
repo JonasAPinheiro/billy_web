@@ -1,0 +1,52 @@
+<div class="account-modal-backdrop" (click)="close()">
+    <section class="account-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="new-account-title" (click)="$event.stopPropagation()">
+        <div class="card-body account-modal-body">
+            <div class="modal-header-content">
+                <h2 id="new-account-title" class="h4 mb-0">Nova conta contábil</h2>
+                <button type="button" class="modal-close" aria-label="Fechar modal" (click)="close()">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <form class="account-form">
+                <div class="form-grid">
+                    <div>
+                        <label for="account-number" class="form-label">Número da conta</label>
+                        <input id="account-number" name="accountNumber" type="text" class="form-control" inputmode="decimal" pattern="[0-9.]+" placeholder="Ex.: 1.0.6" required>
+                    </div>
+
+                    <div>
+                        <label for="account-name" class="form-label">Nome da conta</label>
+                        <input id="account-name" name="accountName" type="text" class="form-control" placeholder="Ex.: Caixa" required>
+                    </div>
+
+                    <div>
+                        <label for="account-type" class="form-label">Tipo de conta</label>
+                        <select id="account-type" name="accountType" class="form-select" [(ngModel)]="selectedAccountType" (ngModelChange)="onAccountTypeChange()" required>
+                            @for (type of accountTypes; track type.value) {
+                                <option [value]="type.value">{{ type.label }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    @if (availableSubtypes.length) {
+                        <div>
+                            <label for="account-subtype" class="form-label">Subtipo de conta</label>
+                            <select id="account-subtype" name="accountSubtype" class="form-select" [(ngModel)]="selectedAccountSubtype" required>
+                                <option value="" disabled>Selecione um subtipo</option>
+                                @for (subtype of availableSubtypes; track subtype) {
+                                    <option [value]="subtype">{{ subtype }}</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancelar</button>
+                    <button type="button" class="btn btn-primary save-account-button">Salvar conta</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

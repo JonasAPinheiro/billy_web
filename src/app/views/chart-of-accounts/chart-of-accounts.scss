@@ -1,0 +1,32 @@
+@use '../../../styles/variables' as *;
+
+.view-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.new-account-button {
+    --bs-btn-bg: #{$azul-escuro};
+    --bs-btn-border-color: #{$azul-escuro};
+    --bs-btn-hover-bg: #{$azul-escuro};
+    --bs-btn-hover-border-color: #{$azul-escuro};
+    --bs-btn-active-bg: #{$azul-escuro};
+    --bs-btn-active-border-color: #{$azul-escuro};
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .view-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .new-account-button {
+        justify-content: center;
+    }
+}
