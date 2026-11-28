@@ -1,0 +1,85 @@
+@use '../../../styles/variables' as *;
+
+.journal-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 15rem));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: rgba($azul-claro, .14);
+    border: 1px solid rgba($azul-escuro, .25);
+    border-radius: 1rem;
+}
+
+.journal-table-wrapper {
+    overflow: hidden;
+    background: rgba(white, .62);
+    border: 1px solid rgba($azul-escuro, .15);
+    border-radius: 1rem;
+}
+
+.journal-table-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+}
+
+.journal-table-wrapper thead th {
+    padding: 1rem 1.25rem;
+    color: $azul-escuro;
+    font-weight: 700;
+    white-space: nowrap;
+    background: rgba($azul-claro, .1);
+}
+
+.journal-table-wrapper tbody td {
+    padding: 1.1rem 1.25rem;
+    white-space: nowrap;
+}
+
+.actions-column {
+    width: 1%;
+}
+
+.table-actions {
+    display: flex;
+    gap: .5rem;
+}
+
+.table-action {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: .6rem;
+    place-items: center;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.table-action:hover {
+    transform: translateY(-.1rem);
+}
+
+.edit-action {
+    color: $azul-escuro;
+}
+
+.edit-action:hover {
+    background: rgba($azul-claro, .14);
+}
+
+.reverse-action {
+    color: #c2413c;
+}
+
+.reverse-action:hover {
+    background: rgba(#c2413c, .1);
+}
+
+@media (max-width: 575.98px) {
+    .journal-filter {
+        grid-template-columns: 1fr;
+    }
+}
