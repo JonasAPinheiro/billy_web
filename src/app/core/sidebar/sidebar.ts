@@ -2,6 +2,9 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, HostLis
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthenticationService } from '../services/authentication';
 
+/** Comprimento máximo do esmaecimento nas bordas do menu, em px. */
+const FADE_MAX = 56;
+
 @Component({
   imports: [RouterLink, RouterLinkActive],
   selector: 'app-sidebar',
@@ -21,6 +24,9 @@ export class Sidebar implements AfterViewInit {
   /** Signals: o app roda sem zone.js, então campos comuns alterados fora de eventos não atualizam a tela. */
   readonly canScrollUp = signal(false);
   readonly canScrollDown = signal(false);
+  /** Tamanho do esmaecimento nas bordas (px): cresce com o conteúdo escondido, até FADE_MAX. */
+  readonly fadeTop = signal(0);
+  readonly fadeBottom = signal(0);
 
   @Output() collapsedChange = new EventEmitter<boolean>();
   @Output() newTransactionRequested = new EventEmitter<void>();
@@ -159,5 +165,8 @@ export class Sidebar implements AfterViewInit {
 
     this.canScrollUp.set(hiddenAbove > 2);
     this.canScrollDown.set(hiddenBelow > 2);
+    // O esmaecimento diminui conforme se rola até a borda, revelando o conteúdo aos poucos.
+    this.fadeTop.set(Math.round(Math.min(FADE_MAX, Math.max(0, hiddenAbove))));
+    this.fadeBottom.set(Math.round(Math.min(FADE_MAX, Math.max(0, hiddenBelow))));
   }
 }

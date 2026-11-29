@@ -1,5 +1,5 @@
 <div class="sidebar-container">
-<aside #sidebarContent class="sidebar" [class.is-collapsed]="isCollapsed" aria-label="Navegação principal" (scroll)="onSidebarScroll($event)">
+<aside #sidebarContent class="sidebar" [class.is-collapsed]="isCollapsed" [style.--fade-top.px]="fadeTop()" [style.--fade-bottom.px]="fadeBottom()" aria-label="Navegação principal" (scroll)="onSidebarScroll($event)">
     <div class="sidebar-header">
         <a routerLink="/app/dashboard" class="sidebar-wordmark" aria-label="Billy - visão geral">
             <img src="Billy.svg" alt="Billy">
