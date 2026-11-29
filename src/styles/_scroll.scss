@@ -1,0 +1,42 @@
+@use 'variables' as *;
+
+// Mesma rolagem do layout principal (main-layout .content-card / .content-scroll):
+// a moldura arredondada não rola; quem rola é uma área interna afastada da borda,
+// com barra fina e arredondada. Assim a barra nunca atravessa os cantos.
+
+/** Moldura: corta o conteúdo nos cantos e afasta a área de rolagem da borda. */
+@mixin scroll-frame($inset: .75rem) {
+    display: flex;
+    flex-direction: column;
+    padding: $inset;
+    overflow: hidden;
+}
+
+/** Área que rola dentro da moldura, com a barra no estilo do app. */
+@mixin scroll-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba($azul-escuro, .45) transparent;
+
+    &::-webkit-scrollbar {
+        width: .7rem;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba($azul-escuro, .4);
+        background-clip: padding-box;
+        border: .16rem solid transparent;
+        border-radius: 999px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba($azul-escuro, .62);
+        background-clip: padding-box;
+    }
+}

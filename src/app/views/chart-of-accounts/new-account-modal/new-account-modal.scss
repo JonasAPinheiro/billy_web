@@ -1,4 +1,5 @@
 @use '../../../../styles/variables' as *;
+@use '../../../../styles/scroll' as *;
 
 .account-modal-backdrop {
     position: fixed;
@@ -14,13 +15,15 @@
 .account-modal {
     width: min(100%, 40rem);
     max-height: calc(100dvh - 3rem);
-    overflow-y: auto;
+    @include scroll-frame;
     background: white;
     animation: modal-enter .25s ease-out;
 }
 
 .account-modal-body {
-    padding: 2.25rem;
+    // 2.25rem no total, somando o afastamento da moldura (.75rem)
+    padding: 1.5rem;
+    @include scroll-area;
 }
 
 .modal-header-content {
