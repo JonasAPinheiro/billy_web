@@ -18,6 +18,7 @@ export class ReportQuery<Filters, Report> {
     private readonly fetch: (filters: Filters) => Observable<Report>,
     private readonly validate: (filters: Filters) => string,
     private readonly destroyRef: DestroyRef,
+    private readonly fallback = 'Não foi possível carregar o relatório.',
   ) {
     this.appliedFilters = { ...filters };
   }
@@ -31,6 +32,10 @@ export class ReportQuery<Filters, Report> {
     }
   }
 
+  applyChanges(filters: Partial<Filters>): void {
+    this.apply({ ...this.appliedFilters, ...filters });
+  }
+
   load(): void {
     this.request?.unsubscribe();
     this.loading.set(true);
@@ -42,8 +47,7 @@ export class ReportQuery<Filters, Report> {
       )
       .subscribe({
         next: (report) => this.report.set(report),
-        error: (failure: unknown) =>
-          this.error.set(apiErrorMessage(failure, 'Não foi possível carregar o relatório.')),
+        error: (failure: unknown) => this.error.set(apiErrorMessage(failure, this.fallback)),
       });
   }
 }

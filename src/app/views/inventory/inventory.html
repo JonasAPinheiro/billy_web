@@ -1,0 +1,330 @@
+<header class="inventory-header">
+    <div>
+        <h1 class="h3 mb-2">Controle de estoque</h1>
+        <p class="text-body-secondary mb-0">Acompanhe os saldos a custo médio e confira os lançamentos contábeis.</p>
+    </div>
+    <div class="inventory-actions">
+        <button type="button" class="btn btn-outline-primary" (click)="openProduct()">Novo produto</button>
+        <button type="button" class="btn btn-primary" (click)="openMovement()"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nova movimentação</button>
+    </div>
+</header>
+
+<nav class="inventory-nav" aria-label="Seções de controle de estoque">
+    @for (item of tabs; track item.id) {
+        <button type="button" class="inventory-tab" [class.is-current]="tab() === item.id"
+            [attr.aria-current]="tab() === item.id ? 'page' : null" (click)="showTab(item.id)">
+            <i class="bi" [class]="item.icon" aria-hidden="true"></i> {{ item.label }}
+        </button>
+    }
+</nav>
+
+@if (feedback()) {
+    <p class="text-success mb-3" role="status">{{ feedback() }}</p>
+}
+@if ((tab() === 'movements' || tab() === 'kardex') && catalogError()) {
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <p class="text-danger mb-0" role="alert">{{ catalogError() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadCatalog()">Recarregar produtos</button>
+    </div>
+}
+
+@switch (tab()) {
+    @case ('position') {
+        <form class="inventory-filters" (ngSubmit)="positionQuery.apply(positionFilters)" aria-label="Filtros da posição de estoque" novalidate>
+            <div>
+                <label class="form-label" for="stock-position-date">Data-base</label>
+                <input id="stock-position-date" name="positionDate" class="form-control" type="date" [(ngModel)]="positionFilters.dataBase" required>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Consultar</button>
+        </form>
+        @if (positionQuery.filterError()) {
+            <p class="text-danger small" role="alert">{{ positionQuery.filterError() }}</p>
+        }
+        @if (positionQuery.loading()) {
+            <p role="status">Carregando a posição de estoque...</p>
+        } @else if (positionQuery.error()) {
+            <p class="text-danger" role="alert">{{ positionQuery.error() }}</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="positionQuery.load()">Tentar novamente</button>
+        } @else if (positionQuery.report(); as report) {
+            <div class="inventory-overview">
+                <div class="stock-metric">
+                    <span>Valor em estoque</span>
+                    <strong>{{ money(report.totalGeral) }}</strong>
+                    <small>Posição em {{ dateText(report.dataBase) }}</small>
+                </div>
+                <div class="stock-metric">
+                    <span>Saldo contábil</span>
+                    @if (report.conciliacao.contaEstoques; as account) {
+                        <strong>{{ money(account.saldo) }}</strong>
+                        <small>Conta {{ account.codigo }} · Estoques</small>
+                    } @else {
+                        <strong>—</strong>
+                        <small>Função Estoques sem conta vinculada</small>
+                    }
+                </div>
+                <div class="stock-metric">
+                    <span>Conciliação</span>
+                    @if (report.conciliacao.contaEstoques) {
+                        <strong [class.text-success]="report.conciliacao.conciliado" [class.text-danger]="!report.conciliacao.conciliado">
+                            {{ report.conciliacao.conciliado ? 'Conciliado' : 'Com divergência' }}
+                        </strong>
+                        <small>Diferença de {{ money(report.conciliacao.diferenca) }}</small>
+                    } @else {
+                        <strong>Indisponível</strong>
+                    }
+                </div>
+            </div>
+
+            <div class="inventory-filters inventory-filters-light">
+                <div class="filter-search">
+                    <label class="form-label" for="position-search">Buscar por código ou nome</label>
+                    <input id="position-search" type="search" class="form-control" [ngModel]="positionSearch()" (ngModelChange)="positionSearch.set($event)">
+                </div>
+                <div class="form-check mb-2">
+                    <input id="position-low" type="checkbox" class="form-check-input" [ngModel]="belowMinimum()" (ngModelChange)="belowMinimum.set($event)">
+                    <label class="form-check-label" for="position-low">Abaixo do mínimo ({{ lowCount() }})</label>
+                </div>
+            </div>
+            <div class="table-responsive inventory-table">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Produto</th><th scope="col" class="text-end">Saldo</th><th scope="col" class="text-end">Custo médio</th><th scope="col" class="text-end">Valor total</th><th scope="col">Ações</th></tr></thead>
+                    <tbody>
+                        @for (item of positionItems(); track item.produtoId) {
+                            <tr>
+                                <th scope="row"><span class="stock-code">{{ item.codigo }}</span>{{ item.nome }}
+                                    @if (item.abaixoDoMinimo) { <span class="stock-low">Abaixo do mínimo</span> }
+                                </th>
+                                <td class="text-end text-nowrap">{{ quantity(item.quantidade) }} {{ item.unidade }}</td>
+                                <td class="text-end text-nowrap">{{ money(item.custoMedio) }}</td>
+                                <td class="text-end text-nowrap">{{ money(item.valorTotal) }}</td>
+                                <td><button type="button" class="btn btn-sm btn-outline-primary" (click)="openKardex(item.produtoId)" [attr.aria-label]="'Ver Kardex de ' + item.nome">Kardex</button></td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="5" class="inventory-empty">Nenhum produto na posição consultada.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    @case ('products') {
+        <form class="inventory-filters" aria-label="Filtros de produtos" (ngSubmit)="productsQuery.apply(productFilters)">
+            <div class="filter-search">
+                <label class="form-label" for="stock-product-search">Buscar por código ou nome</label>
+                <input id="stock-product-search" name="search" type="search" class="form-control" [(ngModel)]="productFilters.busca">
+            </div>
+            <div>
+                <label class="form-label" for="stock-product-status">Situação</label>
+                <select id="stock-product-status" name="active" class="form-select" [(ngModel)]="productFilters.ativo">
+                    <option value="">Todos</option><option value="true">Ativos</option><option value="false">Inativos</option>
+                </select>
+            </div>
+            <div class="form-check mb-2">
+                <input id="stock-product-low" name="low" type="checkbox" class="form-check-input" [(ngModel)]="productFilters.abaixoDoMinimo">
+                <label for="stock-product-low" class="form-check-label">Abaixo do mínimo</label>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        </form>
+        @if (productsQuery.loading()) {
+            <p role="status">Carregando produtos...</p>
+        } @else if (productsQuery.error()) {
+            <p role="alert" class="text-danger">{{ productsQuery.error() }}</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="productsQuery.load()">Tentar novamente</button>
+        } @else if (productsQuery.report(); as result) {
+            <div class="table-responsive inventory-table">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Produto</th><th scope="col">Situação</th><th scope="col" class="text-end">Saldo</th><th scope="col" class="text-end">Estoque mínimo</th><th scope="col" class="text-end">Preço de venda</th><th scope="col">Ações</th></tr></thead>
+                    <tbody>
+                        @for (product of result.items; track product.id) {
+                            <tr>
+                                <th scope="row"><span class="stock-code">{{ product.codigo }}</span>{{ product.nome }}</th>
+                                <td>{{ product.ativo ? 'Ativo' : 'Inativo' }}</td>
+                                <td class="text-end text-nowrap">{{ quantity(product.quantidadeAtual) }} {{ product.unidade }}</td>
+                                <td class="text-end text-nowrap">{{ quantity(product.estoqueMinimo) }} {{ product.unidade }}</td>
+                                <td class="text-end text-nowrap">{{ product.precoVenda === null ? '—' : money(product.precoVenda) }}</td>
+                                <td>
+                                    <div class="inventory-actions">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openProduct(product)" [attr.aria-label]="'Editar ' + product.nome">Editar</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="openKardex(product.id)" [attr.aria-label]="'Ver Kardex de ' + product.nome">Kardex</button>
+                                        @if (product.ativo) {
+                                            <button type="button" class="btn btn-sm btn-outline-primary" (click)="openMovement(product.id)" [attr.aria-label]="'Movimentar ' + product.nome">Movimentar</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="6" class="inventory-empty">Nenhum produto encontrado.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (result.totalPages > 1) {
+                <nav class="inventory-pager" aria-label="Paginação de produtos">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page <= 1" (click)="productsQuery.applyChanges({ page: result.page - 1 })">Anterior</button>
+                    <span class="small">Página {{ result.page }} de {{ result.totalPages }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page >= result.totalPages" (click)="productsQuery.applyChanges({ page: result.page + 1 })">Próxima</button>
+                </nav>
+            }
+        }
+    }
+
+    @case ('movements') {
+        <form class="inventory-filters" aria-label="Filtros de movimentações" (ngSubmit)="movementsQuery.apply(movementFilters)" novalidate>
+            <div class="filter-search">
+                <label class="form-label" for="stock-movements-product">Produto</label>
+                <select id="stock-movements-product" name="movementProduct" class="form-select" [(ngModel)]="movementFilters.produtoId" [disabled]="catalogLoading()">
+                    <option value="">Todos os produtos</option>
+                    @for (product of catalog() ?? []; track product.id) {
+                        <option [value]="product.id">{{ product.codigo }} · {{ product.nome }}</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="stock-movements-type">Operação</label>
+                <select id="stock-movements-type" name="movementType" class="form-select" [(ngModel)]="movementFilters.tipo">
+                    <option value="">Todas</option>
+                    @for (item of movementTypes; track item[0]) { <option [value]="item[0]">{{ item[1] }}</option> }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="stock-movements-start">Data inicial</label>
+                <input id="stock-movements-start" name="movementStart" class="form-control" type="date" [(ngModel)]="movementFilters.dataInicio">
+            </div>
+            <div>
+                <label class="form-label" for="stock-movements-end">Data final</label>
+                <input id="stock-movements-end" name="movementEnd" class="form-control" type="date" [(ngModel)]="movementFilters.dataFim">
+            </div>
+            <div class="form-check mb-2">
+                <input id="stock-movements-reversed" name="reversed" type="checkbox" class="form-check-input" [(ngModel)]="movementFilters.incluirEstornadas">
+                <label for="stock-movements-reversed" class="form-check-label">Incluir estornadas</label>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        </form>
+        @if (movementsQuery.filterError()) {
+            <p class="text-danger small" role="alert">{{ movementsQuery.filterError() }}</p>
+        }
+        @if (movementsQuery.loading()) {
+            <p role="status">Carregando movimentações...</p>
+        } @else if (movementsQuery.error()) {
+            <p role="alert" class="text-danger">{{ movementsQuery.error() }}</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="movementsQuery.load()">Tentar novamente</button>
+        } @else if (movementsQuery.report(); as result) {
+            <div class="table-responsive inventory-table">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Data</th><th scope="col">Produto</th><th scope="col">Operação</th><th scope="col" class="text-end">Quantidade</th><th scope="col" class="text-end">Custo total</th><th scope="col" class="text-end">Valor da venda</th><th scope="col">Ações</th></tr></thead>
+                    <tbody>
+                        @for (movement of result.items; track movement.id) {
+                            <tr>
+                                <td class="text-nowrap">{{ dateText(movement.data) }}</td>
+                                <th scope="row"><span class="stock-code">{{ movement.produto?.codigo }}</span>{{ movement.produto?.nome ?? '—' }}
+                                    @if (movement.documento) { <span class="stock-code">{{ movement.documento }}</span> }
+                                </th>
+                                <td>{{ movementLabels[movement.tipo] }} @if (movement.estornada) { <span class="stock-low">Estornada</span> }</td>
+                                <td class="text-end text-nowrap">{{ entry(movement.tipo) ? '+' : '−' }}{{ quantity(movement.quantidade) }}</td>
+                                <td class="text-end text-nowrap">{{ money(movement.custoTotal) }}</td>
+                                <td class="text-end text-nowrap">{{ movement.valorVenda === null ? '—' : money(movement.valorVenda) }}</td>
+                                <td>
+                                    <div class="inventory-actions">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="openAccounting(movement)">Contabilização</button>
+                                        @if (!movement.estornada) {
+                                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="openReversal(movement)">Estornar</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="7" class="inventory-empty">Nenhuma movimentação para os filtros selecionados.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (result.totalPages > 1) {
+                <nav class="inventory-pager" aria-label="Paginação de movimentações">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page <= 1" (click)="movementsQuery.applyChanges({ page: result.page - 1 })">Anterior</button>
+                    <span class="small">Página {{ result.page }} de {{ result.totalPages }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page >= result.totalPages" (click)="movementsQuery.applyChanges({ page: result.page + 1 })">Próxima</button>
+                </nav>
+            }
+        }
+    }
+
+    @case ('kardex') {
+        <form class="inventory-filters" aria-label="Filtros do Kardex" (ngSubmit)="kardexQuery.apply(kardexFilters)" novalidate>
+            <div class="filter-search">
+                <label class="form-label" for="stock-kardex-product">Produto</label>
+                <select id="stock-kardex-product" name="kardexProduct" class="form-select" [(ngModel)]="kardexFilters.produtoId" [disabled]="catalogLoading()" required>
+                    <option value="" disabled>Selecione o produto</option>
+                    @for (product of catalog() ?? []; track product.id) {
+                        <option [value]="product.id">{{ product.codigo }} · {{ product.nome }}</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="stock-kardex-start">Data inicial</label>
+                <input id="stock-kardex-start" name="kardexStart" class="form-control" type="date" [(ngModel)]="kardexFilters.dataInicio" required>
+            </div>
+            <div>
+                <label class="form-label" for="stock-kardex-end">Data final</label>
+                <input id="stock-kardex-end" name="kardexEnd" class="form-control" type="date" [(ngModel)]="kardexFilters.dataFim" required>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Consultar</button>
+        </form>
+        @if (kardexQuery.filterError()) {
+            <p class="text-danger small" role="alert">{{ kardexQuery.filterError() }}</p>
+        }
+        @if (kardexQuery.loading()) {
+            <p role="status">Carregando o Kardex...</p>
+        } @else if (kardexQuery.error()) {
+            <p role="alert" class="text-danger">{{ kardexQuery.error() }}</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="kardexQuery.load()">Tentar novamente</button>
+        } @else if (kardexQuery.report(); as report) {
+            <h2 class="h5 mb-1">{{ report.produto.codigo }} · {{ report.produto.nome }}</h2>
+            <p class="small text-body-secondary mb-3">{{ dateText(report.periodo.dataInicio) }} a {{ dateText(report.periodo.dataFim) }}</p>
+            <div class="inventory-overview">
+                <div class="stock-metric"><span>Saldo inicial</span><strong>{{ quantity(report.saldoInicial.quantidade) }}</strong><small>{{ money(report.saldoInicial.valorTotal) }}</small></div>
+                <div class="stock-metric"><span>Entradas e saídas</span><strong>+{{ quantity(report.totais.entradas.quantidade) }} / −{{ quantity(report.totais.saidas.quantidade) }}</strong><small>{{ money(report.totais.entradas.custoTotal) }} em entradas · {{ money(report.totais.saidas.custoTotal) }} em saídas</small></div>
+                <div class="stock-metric"><span>Saldo final</span><strong>{{ quantity(report.saldoFinal.quantidade) }}</strong><small>{{ money(report.saldoFinal.valorTotal) }} · Custo médio {{ money(report.saldoFinal.custoMedio) }}</small></div>
+            </div>
+            <div class="table-responsive inventory-table">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Data</th><th scope="col">Operação</th><th scope="col" class="text-end">Entrada</th><th scope="col" class="text-end">Saída</th><th scope="col" class="text-end">Saldo</th><th scope="col" class="text-end">Custo médio</th><th scope="col" class="text-end">Valor em estoque</th></tr></thead>
+                    <tbody>
+                        @for (row of report.movimentos; track row.id) {
+                            <tr>
+                                <td class="text-nowrap">{{ dateText(row.data) }}</td>
+                                <th scope="row">{{ movementLabels[row.tipo] }} <span class="stock-code">{{ row.documento }}</span></th>
+                                <td class="text-end text-nowrap">{{ row.entrada ? quantity(row.entrada.quantidade) : '—' }} @if (row.entrada) { <small class="stock-code">{{ money(row.entrada.custoTotal) }}</small> }</td>
+                                <td class="text-end text-nowrap">{{ row.saida ? quantity(row.saida.quantidade) : '—' }} @if (row.saida) { <small class="stock-code">{{ money(row.saida.custoTotal) }}</small> }</td>
+                                <td class="text-end text-nowrap">{{ quantity(row.saldo.quantidade) }}</td>
+                                <td class="text-end text-nowrap">{{ money(row.saldo.custoMedio) }}</td>
+                                <td class="text-end text-nowrap">{{ money(row.saldo.valorTotal) }}</td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="7" class="inventory-empty">Nenhuma movimentação para este produto no período.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        } @else {
+            <p class="text-body-secondary">Selecione um produto e um período para consultar entradas, saídas e saldos.</p>
+        }
+    }
+}
+
+@if (modal(); as selected) {
+    @switch (selected.kind) {
+        @case ('product') {
+            <app-product-editor [product]="selected.product" (closed)="modal.set(null)" (saved)="onProductSaved($event)"></app-product-editor>
+        }
+        @case ('movement') {
+            <app-stock-movement-editor [initialProductId]="selected.productId" (closed)="modal.set(null)" (saved)="onMovementSaved($event)"></app-stock-movement-editor>
+        }
+        @case ('reversal') {
+            <app-stock-reversal [movement]="selected.movement" (closed)="modal.set(null)" (saved)="onMovementReversed($event)"></app-stock-reversal>
+        }
+        @case ('accounting') {
+            <app-stock-accounting [title]="selected.title" [movement]="selected.movement" [initialEntries]="selected.entries" (closed)="modal.set(null)"></app-stock-accounting>
+        }
+    }
+}

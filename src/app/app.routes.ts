@@ -27,6 +27,7 @@ export const routes: Routes = [
             { path: 'transactions', component: Transactions },
             { path: 'chart-of-accounts', component: ChartOfAccounts },
             { path: 'opening-balance', component: OpeningBalance },
+            { path: 'inventory', loadComponent: () => import('./views/inventory/inventory').then((m) => m.Inventory) },
             { path: 'journal-book', component: JournalBook },
             { path: 'ledger-book', component: LedgerBook },
             { path: 'trial-balance', component: TrialBalance },

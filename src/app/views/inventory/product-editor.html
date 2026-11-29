@@ -1,0 +1,41 @@
+<app-inventory-dialog [title]="product() ? 'Editar produto' : 'Novo produto'" [busy]="saving()" (closed)="closed.emit()">
+    <form #productForm="ngForm" (ngSubmit)="save(productForm)" novalidate>
+        <fieldset class="row g-3" [disabled]="saving()">
+            <div class="col-sm-5">
+                <label class="form-label" for="product-code">Código do produto (SKU)</label>
+                <input id="product-code" name="code" class="form-control" [(ngModel)]="code" required>
+            </div>
+            <div class="col-sm-7">
+                <label class="form-label" for="product-name">Nome</label>
+                <input id="product-name" name="name" class="form-control" [(ngModel)]="name" required>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="product-unit">Unidade</label>
+                <input id="product-unit" name="unit" class="form-control" [(ngModel)]="unit" maxlength="10" required>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="product-price">Preço de venda (R$)</label>
+                <input id="product-price" name="price" class="form-control" [(ngModel)]="salePrice" inputmode="decimal" placeholder="Opcional">
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="product-minimum">Estoque mínimo</label>
+                <input id="product-minimum" name="minimum" class="form-control" [(ngModel)]="minimum" inputmode="decimal" required>
+            </div>
+            @if (product()) {
+                <div class="col-12">
+                    <div class="form-check">
+                        <input id="product-active" name="active" type="checkbox" class="form-check-input" [(ngModel)]="active">
+                        <label for="product-active" class="form-check-label">Produto ativo</label>
+                    </div>
+                </div>
+            }
+        </fieldset>
+        @if (error()) {
+            <p class="text-danger small mt-3 mb-0" role="alert">{{ error() }}</p>
+        }
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="closed.emit()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar produto' }}</button>
+        </div>
+    </form>
+</app-inventory-dialog>
