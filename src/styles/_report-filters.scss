@@ -1,0 +1,24 @@
+@use 'variables' as *;
+
+.report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    margin-bottom: 1.75rem;
+    padding: 1rem 1.25rem;
+    background: rgba($azul-claro, .14);
+    border: 1px solid rgba($azul-escuro, .25);
+    border-radius: 1rem;
+}
+
+.report-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+
+.report-filter-error {
+    flex-basis: 100%;
+}
