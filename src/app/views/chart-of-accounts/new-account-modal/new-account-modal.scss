@@ -13,6 +13,8 @@
 
 .account-modal {
     width: min(100%, 40rem);
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
     background: white;
     animation: modal-enter .25s ease-out;
 }
@@ -48,7 +50,7 @@
 
 .form-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
 }
 
@@ -81,6 +83,10 @@
 }
 
 @media (max-width: 575.98px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
     .modal-actions {
         align-items: stretch;
         flex-direction: column;

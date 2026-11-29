@@ -6,13 +6,23 @@
                 <th scope="col">Nome da conta</th>
                 <th scope="col">Tipo</th>
                 <th scope="col">Subtipo</th>
-                <th scope="col" class="actions-column">Ações</th>
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td colspan="5" class="empty-state">Nenhuma conta cadastrada até o momento.</td>
-            </tr>
+            @if (loading()) {
+                <tr><td colspan="4" class="empty-state" role="status">Carregando contas...</td></tr>
+            } @else {
+                @for (account of accounts(); track account.id) {
+                    <tr>
+                        <td>{{ account.codigo }}</td>
+                        <td>{{ account.nome }}</td>
+                        <td>{{ label(account.tipo, domains()?.tiposConta) }}</td>
+                        <td>{{ label(account.subtipo, domains()?.subtiposConta) }}</td>
+                    </tr>
+                } @empty {
+                    <tr><td colspan="4" class="empty-state">Nenhuma conta cadastrada até o momento.</td></tr>
+                }
+            }
         </tbody>
     </table>
 </div>

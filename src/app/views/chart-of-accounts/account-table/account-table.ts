@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { Account, AccountDomains, AccountOption } from '../../../core/models/account';
 
 @Component({
   imports: [],
@@ -6,4 +7,12 @@ import { Component } from '@angular/core';
   styleUrl: './account-table.scss',
   templateUrl: './account-table.html',
 })
-export class AccountTable {}
+export class AccountTable {
+  readonly accounts = input.required<Account[]>();
+  readonly domains = input<AccountDomains | null>(null);
+  readonly loading = input(false);
+
+  label(code: string | null, options: AccountOption[] | undefined): string {
+    return options?.find((option) => option.codigo === code)?.rotulo ?? code ?? '—';
+  }
+}

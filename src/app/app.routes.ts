@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth-guard';
 import { MainLayout } from './core/main-layout/main-layout';
 import { Login } from './views/login/login';
 import { Signin } from './views/signin/signin';
@@ -20,6 +21,7 @@ export const routes: Routes = [
     {
         path: 'app',
         component: MainLayout,
+        canActivateChild: [authGuard],
         children: [
             { path: 'dashboard', component: Dashboard },
             { path: 'transactions', component: Transactions },

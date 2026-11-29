@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthenticationService } from '../services/authentication';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -8,6 +9,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './sidebar.html',
 })
 export class Sidebar implements AfterViewInit {
+  private readonly authentication = inject(AuthenticationService);
+  private readonly router = inject(Router);
+
   isCollapsed = false;
   isRegistrationsOpen = false;
   isAccountingBooksOpen = false;
@@ -74,6 +78,11 @@ export class Sidebar implements AfterViewInit {
 
   requestNewTransaction(): void {
     this.newTransactionRequested.emit();
+  }
+
+  logout(): void {
+    this.authentication.logout();
+    void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   onSidebarScroll(event: Event): void {

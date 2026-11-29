@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, switchMap } from 'rxjs';
 import { AuthenticationService } from '../../core/services/authentication';
-import { AuthenticationSessionStorage } from '../../core/services/authentication-session-storage';
 
 @Component({
   imports: [FormsModule, RouterLink],
@@ -13,44 +13,42 @@ import { AuthenticationSessionStorage } from '../../core/services/authentication
 })
 export class Login {
   private readonly authenticationService = inject(AuthenticationService);
-  private readonly authenticationSessionStorage = inject(AuthenticationSessionStorage);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   showPassword = false;
   email = '';
   senha = '';
-  isSubmitting = false;
-  authenticationError = '';
+  readonly isSubmitting = signal(false);
+  readonly authenticationError = signal('');
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
   }
 
   authenticate(loginForm: NgForm): void {
-    if (loginForm.invalid || this.isSubmitting) {
-      loginForm.control.markAllAsTouched();
+    if (this.isSubmitting()) {
       return;
     }
 
-    this.isSubmitting = true;
-    this.authenticationError = '';
+    this.authenticationError.set('');
+    if (loginForm.invalid) {
+      loginForm.control.markAllAsTouched();
+      this.authenticationError.set('Informe um e-mail válido e a sua senha.');
+      return;
+    }
+
+    this.isSubmitting.set(true);
 
     this.authenticationService
       .authenticate({ email: this.email, senha: this.senha })
-      .pipe(finalize(() => (this.isSubmitting = false)))
+      .pipe(
+        switchMap(() => this.router.navigateByUrl('/app/chart-of-accounts')),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isSubmitting.set(false)),
+      )
       .subscribe({
-        next: (response) => {
-          if (!response.success || !response.data) {
-            this.authenticationError = 'Não foi possível entrar. Confira seu e-mail e senha.';
-            return;
-          }
-
-          this.authenticationSessionStorage.save(response.data);
-          this.router.navigate(['/app/chart-of-accounts']);
-        },
-        error: () => {
-          this.authenticationError = 'Não foi possível entrar. Confira seu e-mail e senha.';
-        },
+        error: (error: Error) => this.authenticationError.set(error.message),
       });
   }
 }

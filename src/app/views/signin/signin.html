@@ -8,22 +8,22 @@
             <h1 class="h3 mb-1">Crie sua conta</h1>
             <p class="mb-4">Preencha seus dados para começar a usar a Billy.</p>
 
-            <form action="#" method="post">
+            <form #signinForm="ngForm" (ngSubmit)="register(signinForm)" novalidate>
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <label for="nome" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="nome" name="nome" placeholder="Seu nome completo" required>
+                        <input type="text" class="form-control" id="nome" name="nome" [(ngModel)]="credentials.nome" placeholder="Seu nome completo" autocomplete="name" required>
                     </div>
 
                     <div class="col-sm-6">
                         <label for="email" class="form-label">E-mail</label>
-                        <input type="email" class="form-control" id="email" name="email" placeholder="seuemail@exemplo.com" required>
+                        <input type="email" class="form-control" id="email" name="email" [(ngModel)]="credentials.email" placeholder="seuemail@exemplo.com" autocomplete="email" required email>
                     </div>
 
                     <div class="col-sm-6">
                         <label for="senha" class="form-label">Senha</label>
                         <div class="password-field">
-                            <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="senha" name="senha" placeholder="Crie uma senha segura" required>
+                            <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="senha" name="senha" [(ngModel)]="credentials.senha" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" required>
                             <button type="button" class="password-toggle" [class.is-visible]="showPassword" (click)="togglePassword('password')" [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'" [attr.aria-pressed]="showPassword">
                                 <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword" aria-hidden="true"></i>
                             </button>
@@ -33,7 +33,7 @@
                     <div class="col-sm-6">
                         <label for="confirmar-senha" class="form-label">Confirme sua senha</label>
                         <div class="password-field">
-                            <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" id="confirmar-senha" name="confirmarSenha" placeholder="Digite a senha novamente" required>
+                            <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" id="confirmar-senha" name="confirmarSenha" [(ngModel)]="confirmPassword" placeholder="Digite a senha novamente" autocomplete="new-password" required>
                             <button type="button" class="password-toggle" [class.is-visible]="showConfirmPassword" (click)="togglePassword('confirmPassword')" [attr.aria-label]="showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'" [attr.aria-pressed]="showConfirmPassword">
                                 <i class="bi" [class.bi-eye]="!showConfirmPassword" [class.bi-eye-slash]="showConfirmPassword" aria-hidden="true"></i>
                             </button>
@@ -42,7 +42,7 @@
 
                     <div class="col-12">
                         <label for="nome-empresa" class="form-label">Nome da empresa</label>
-                        <input type="text" class="form-control" id="nome-empresa" name="nomeEmpresa" placeholder="Nome da sua empresa" required>
+                        <input type="text" class="form-control" id="nome-empresa" name="nomeEmpresa" [(ngModel)]="credentials.nomeEmpresa" placeholder="Nome da sua empresa" autocomplete="organization" required>
                     </div>
 
                     <fieldset class="plan-default-fieldset col-12 mb-1">
@@ -50,18 +50,25 @@
                         <p class="small mb-2">Você pode editar o plano de contas manualmente mesmo se escolher sim.</p>
                         <div class="d-flex gap-4">
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" name="usarPlanoPadrao" id="plano-padrao-sim" value="true" checked required>
+                                <input class="form-check-input" type="radio" name="usarPlanoPadrao" id="plano-padrao-sim" [(ngModel)]="credentials.usarPlanoPadrao" [value]="true">
                                 <label class="form-check-label" for="plano-padrao-sim">Sim</label>
                             </div>
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" name="usarPlanoPadrao" id="plano-padrao-nao" value="false">
+                                <input class="form-check-input" type="radio" name="usarPlanoPadrao" id="plano-padrao-nao" [(ngModel)]="credentials.usarPlanoPadrao" [value]="false">
                                 <label class="form-check-label" for="plano-padrao-nao">Não</label>
                             </div>
                         </div>
                     </fieldset>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 mt-4">Criar conta</button>
+                <div class="mt-4">
+                    @if (registrationError()) {
+                        <p class="text-danger small mb-3" role="alert">{{ registrationError() }}</p>
+                    }
+                    <button type="submit" class="btn btn-primary w-100" [disabled]="isSubmitting()">
+                        {{ isSubmitting() ? 'Criando conta...' : 'Criar conta' }}
+                    </button>
+                </div>
                 <a routerLink="/login" class="d-block text-center mt-3">Já tenho uma conta</a>
             </form>
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AccountsService } from '../../../core/services/accounts';
 import { NewAccountModal } from './new-account-modal';
 
 describe('NewAccountModal', () => {
@@ -8,6 +9,7 @@ describe('NewAccountModal', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NewAccountModal],
+      providers: [{ provide: AccountsService, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NewAccountModal);

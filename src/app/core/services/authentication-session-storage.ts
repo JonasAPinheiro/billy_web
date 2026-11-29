@@ -24,6 +24,23 @@ export class AuthenticationSessionStorage {
       return null;
     }
 
-    return JSON.parse(serializedSession) as AuthenticatedSession;
+    try {
+      const session = JSON.parse(serializedSession) as AuthenticatedSession | null;
+      if (
+        typeof session?.accessToken === 'string' &&
+        session.accessToken &&
+        typeof session.refreshToken === 'string' &&
+        session.refreshToken
+      ) {
+        return session;
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error;
+      }
+    }
+
+    this.clear();
+    return null;
   }
 }

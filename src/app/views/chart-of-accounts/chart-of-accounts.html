@@ -9,8 +9,37 @@
     </button>
 </div>
 
-<app-account-table></app-account-table>
+<div class="account-list">
+    @if (createdAccount(); as account) {
+        <p class="text-success mb-3" role="status">Conta {{ account.codigo }} · {{ account.nome }} criada com sucesso.</p>
+    }
+
+    @if (listError()) {
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <p class="text-danger mb-0" role="alert">{{ listError() }}</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadAccounts()">Tentar novamente</button>
+        </div>
+    } @else {
+        <app-account-table [accounts]="accounts()?.accounts ?? []" [domains]="domains()" [loading]="listLoading()"></app-account-table>
+
+        @if (accounts(); as page) {
+            @if (page.totalPages > 1) {
+                <nav class="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3" aria-label="Paginação do plano de contas">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || page.page <= 1" (click)="loadAccounts(page.page - 1)">Anterior</button>
+                    <span class="small">Página {{ page.page }} de {{ page.totalPages }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || page.page >= page.totalPages" (click)="loadAccounts(page.page + 1)">Próxima</button>
+                </nav>
+            }
+        }
+    }
+</div>
 
 @if (isNewAccountModalOpen) {
-    <app-new-account-modal (closed)="closeNewAccountModal()"></app-new-account-modal>
+    <app-new-account-modal
+        [domains]="domains()"
+        [domainsError]="domainsError()"
+        (reloadDomains)="loadDomains()"
+        (closed)="closeNewAccountModal()"
+        (created)="onAccountCreated($event)"
+    ></app-new-account-modal>
 }

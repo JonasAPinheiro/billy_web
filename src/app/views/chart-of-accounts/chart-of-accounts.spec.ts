@@ -1,0 +1,214 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { apiConfiguration } from '../../core/configuration/api-configuration';
+import { Account, AccountDomains } from '../../core/models/account';
+import { AuthenticationSessionStorage } from '../../core/services/authentication-session-storage';
+import { ChartOfAccounts } from './chart-of-accounts';
+
+const baseUrl = apiConfiguration.baseUrl;
+const accountsUrl = `${baseUrl}/contas`;
+const domainsUrl = `${baseUrl}/dominios`;
+const caixa: Account = {
+  id: 'caixa',
+  codigo: '1.0.1',
+  nome: 'Caixa',
+  tipo: 'ATIVO',
+  subtipo: 'CIRCULANTE',
+  natureza: 'DEVEDORA',
+  grupoDre: null,
+  funcaoSistema: null,
+  ativa: true,
+  possuiMovimento: false,
+};
+const vendas: Account = {
+  id: 'vendas',
+  codigo: '4.0.2',
+  nome: 'Vendas',
+  tipo: 'RECEITA',
+  subtipo: null,
+  natureza: 'CREDORA',
+  grupoDre: 'RECEITA_BRUTA',
+  funcaoSistema: null,
+  ativa: true,
+  possuiMovimento: false,
+};
+const domains: AccountDomains = {
+  tiposConta: [
+    { codigo: 'ATIVO', rotulo: 'Ativo' },
+    { codigo: 'RECEITA', rotulo: 'Receita' },
+  ],
+  subtiposConta: [{ codigo: 'CIRCULANTE', rotulo: 'Circulante' }],
+  naturezas: [{ codigo: 'DEVEDORA', rotulo: 'Devedora' }],
+  gruposDre: [{ codigo: 'RECEITA_BRUTA', rotulo: 'Receita Bruta' }],
+  funcoesSistema: [],
+};
+
+describe('Plano de contas', () => {
+  let fixture: ComponentFixture<ChartOfAccounts>;
+  let element: HTMLElement;
+  let http: HttpTestingController;
+  let sessions: AuthenticationSessionStorage;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [ChartOfAccounts],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+
+    http = TestBed.inject(HttpTestingController);
+    sessions = TestBed.inject(AuthenticationSessionStorage);
+    sessions.save({
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: 900,
+      usuario: { id: 'usuario', nome: 'Aluna', email: 'aluna@example.com', criadoEm: '2026-11-28' },
+      empresa: { id: 'empresa', nome: 'Empresa', criadoEm: '2026-11-28' },
+    });
+    fixture = TestBed.createComponent(ChartOfAccounts);
+    element = fixture.nativeElement;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    http.verify();
+    sessions.clear();
+  });
+
+  it('lists the company accounts and requests the next page with the session token', () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    const list = expectPage(1);
+    expect(list.request.headers.get('Authorization')).toBe('Bearer access-token');
+    expect(list.request.params.keys()).toEqual(['formato', 'page', 'pageSize']);
+    list.flush(accountPage([caixa], 1, 2));
+    fixture.detectChanges();
+    expect(element.querySelector('tbody')?.textContent).toMatch(
+      /1\.0\.1\s*Caixa\s*Ativo\s*Circulante/,
+    );
+
+    element.querySelector<HTMLButtonElement>('nav button:last-child')!.click();
+    expectPage(2).flush(accountPage([vendas], 2, 2));
+    fixture.detectChanges();
+    expect(element.querySelector('nav')?.textContent).toContain('Página 2 de 2');
+    expect(element.querySelector('tbody')?.textContent).toContain('Vendas');
+  });
+
+  it('opens the modal even when the catalog is unavailable and lets the user retry there', () => {
+    expectPage(1).flush(accountPage([], 1, 0));
+    const catalog = http.expectOne(domainsUrl);
+    element.querySelector<HTMLButtonElement>('.new-account-button')!.click();
+    fixture.detectChanges();
+    const modal = element.querySelector('[role="dialog"]')!;
+    expect(modal.querySelector('[role="status"]')?.textContent).toContain('Carregando opções');
+    catalog.flush('Indisponível', { status: 503, statusText: 'Service Unavailable' });
+    fixture.detectChanges();
+
+    modal.querySelector<HTMLButtonElement>('.btn-outline-secondary')!.click();
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    fixture.detectChanges();
+    expect(modal.querySelector('form')).toBeTruthy();
+  });
+
+  it('requires the subtype for assets, shows duplicate errors, and refreshes after creation', async () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    expectPage(1).flush(accountPage([], 1, 0));
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.new-account-button')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const form = element.querySelector('form')!;
+    const number = form.querySelector<HTMLInputElement>('#account-number')!;
+    const name = form.querySelector<HTMLInputElement>('#account-name')!;
+    const subtype = form.querySelector<HTMLSelectElement>('#account-subtype')!;
+    number.value = '1.0.1';
+    number.dispatchEvent(new Event('input'));
+    name.value = ' Caixa ';
+    name.dispatchEvent(new Event('input'));
+    form.requestSubmit();
+    http.expectNone({ method: 'POST', url: accountsUrl });
+
+    subtype.value = 'CIRCULANTE';
+    subtype.dispatchEvent(new Event('change'));
+    form.requestSubmit();
+    const create = http.expectOne({ method: 'POST', url: accountsUrl });
+    expect(create.request.headers.get('Authorization')).toBe('Bearer access-token');
+    expect(create.request.serializeBody()).toBe(
+      JSON.stringify({
+        codigo: '1.0.1',
+        nome: 'Caixa',
+        tipo: 'ATIVO',
+        subtipo: 'CIRCULANTE',
+      }),
+    );
+    create.flush(
+      {
+        success: false,
+        error: { code: 'CODIGO_DUPLICADO', message: 'Já existe uma conta com esse código.' },
+      },
+      {
+        status: 409,
+        statusText: 'Conflict',
+      },
+    );
+    fixture.detectChanges();
+    expect(form.querySelector('[role="alert"]')?.textContent).toContain('Já existe uma conta');
+
+    form.requestSubmit();
+    http.expectOne({ method: 'POST', url: accountsUrl }).flush(
+      { success: true, data: caixa },
+      {
+        status: 201,
+        statusText: 'Created',
+      },
+    );
+    expectPage(1).flush(accountPage([caixa], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('tbody')?.textContent).toContain('Caixa');
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('criada com sucesso');
+  });
+
+  it('retries the list with a renewed token when the access token expires', () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    expectPage(1).flush(
+      { success: false, error: { code: 'TOKEN_EXPIRADO', message: 'Token expirado.' } },
+      {
+        status: 401,
+        statusText: 'Unauthorized',
+      },
+    );
+    const refresh = http.expectOne({ method: 'POST', url: `${baseUrl}/auth/refresh` });
+    expect(refresh.request.body).toEqual({ refreshToken: 'refresh-token' });
+    refresh.flush({
+      success: true,
+      data: {
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+        tokenType: 'Bearer',
+        expiresIn: 900,
+      },
+    });
+    const retry = expectPage(1);
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer new-access');
+    retry.flush(accountPage([], 1, 0));
+    fixture.detectChanges();
+    expect(element.querySelector('tbody')?.textContent).toContain('Nenhuma conta cadastrada');
+  });
+
+  function expectPage(page: number) {
+    return http.expectOne(
+      (request) =>
+        request.method === 'GET' &&
+        request.url === accountsUrl &&
+        request.params.get('page') === `${page}` &&
+        request.params.get('formato') === 'lista',
+    );
+  }
+});
+
+function accountPage(accounts: Account[], page: number, totalPages: number) {
+  return { success: true, data: accounts, meta: { pagination: { page, totalPages } } };
+}

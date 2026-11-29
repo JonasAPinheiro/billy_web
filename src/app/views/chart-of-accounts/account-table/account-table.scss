@@ -1,7 +1,6 @@
 @use '../../../../styles/variables' as *;
 
 .account-table-wrapper {
-    overflow: hidden;
     background: rgba(white, .62);
 }
 
@@ -25,10 +24,6 @@
 
 .account-table-wrapper tbody td {
     padding: 1.25rem;
-}
-
-.actions-column {
-    width: 1%;
 }
 
 .empty-state {

@@ -1,0 +1,57 @@
+@use '../../../styles/variables' as *;
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: 1.25rem;
+    max-width: 56rem;
+    margin-top: 2rem;
+}
+
+.settings-panel {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid rgba($azul-escuro, .18);
+    border-radius: 1.25rem;
+    background: linear-gradient(165deg, rgba($azul-claro, .09), white 70%);
+}
+
+.settings-panel-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: $cor-texto;
+}
+
+.settings-icon {
+    display: grid;
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: .75rem;
+    background: rgba($azul-claro, .17);
+    font-size: 1.15rem;
+}
+
+.settings-details {
+    display: grid;
+    gap: .85rem;
+    margin: 1rem 0 0;
+
+    > div + div {
+        padding-top: .85rem;
+        border-top: 1px solid rgba($azul-escuro, .18);
+    }
+
+    dt {
+        color: var(--bs-secondary-color);
+        font-size: .875rem;
+    }
+
+    dd {
+        margin: .2rem 0 0;
+        color: $cor-texto;
+        overflow-wrap: anywhere;
+    }
+}
