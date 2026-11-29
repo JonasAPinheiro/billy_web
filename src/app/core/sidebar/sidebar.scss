@@ -1,5 +1,13 @@
 @use '../../../styles/variables' as *;
 
+$sidebar-padding: 1rem;
+$link-padding: 1rem;
+$link-border: 2px;
+$link-gap: .75rem;
+$link-icon-size: 1.15rem;
+$submenu-indent: 1rem;
+$chevron-size: .8rem;
+
 :host {
     display: block;
     min-width: 0;
@@ -21,10 +29,11 @@
     width: 100%;
     height: 100%;
     min-height: 0;
-    padding: 2rem 1rem;
+    padding: 2rem $sidebar-padding;
     background: transparent;
     border-radius: 1.5rem;
     box-sizing: border-box;
+    overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -136,41 +145,39 @@
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-    gap: .75rem;
-    padding: .8rem 1rem;
+    gap: $link-gap;
+    padding: .8rem $link-padding;
     color: $cor-texto;
     font: inherit;
     text-align: left;
     text-decoration: none;
     background: transparent;
-    border: 2px solid transparent;
+    border: $link-border solid transparent;
     border-radius: .9rem;
     transition: color .3s ease, transform .4s ease, box-shadow .3s ease;
 }
 
-.sidebar-link span {
+.sidebar-link > span {
     min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
     overflow-wrap: anywhere;
-    white-space: normal;
     line-height: 1.25;
-    transition: max-width .5s ease-in-out, opacity .3s ease;
+    transition: opacity .16s ease-out .35s;
 }
 
 .sidebar-link i {
-    flex-shrink: 0;
-    font-size: 1.15rem;
+    flex: 0 0 $link-icon-size;
+    font-size: $link-icon-size;
 }
 
 .dropdown-trigger {
-    justify-content: flex-start;
+    --label-inset: #{$link-gap + $chevron-size};
 }
 
 .dropdown-chevron {
+    flex-basis: $chevron-size;
     margin-left: auto;
-    font-size: .8rem !important;
-    transition: transform .3s ease, opacity .25s ease;
+    font-size: $chevron-size !important;
+    transition: transform .3s ease, opacity .16s ease-out .35s;
 }
 
 .dropdown-trigger.is-expanded .dropdown-chevron {
@@ -192,7 +199,7 @@
     min-height: 0;
     gap: .35rem;
     overflow: hidden;
-    padding-left: 1rem;
+    padding-left: $submenu-indent;
     transition: padding .35s ease-in-out;
 }
 
@@ -207,6 +214,7 @@
 }
 
 .submenu-link {
+    --label-inset: #{$submenu-indent};
     font-size: .94rem;
 }
 
@@ -244,16 +252,27 @@
     transform: rotate(0) scale(1);
 }
 
-.sidebar.is-collapsed .sidebar-link span {
-    max-width: 0;
+.sidebar.is-collapsed :is(.sidebar-link > span, .dropdown-chevron) {
     opacity: 0;
-    white-space: nowrap;
+    transition-delay: 0s;
 }
 
-.sidebar.is-collapsed .dropdown-chevron {
-    width: 0;
-    margin-left: 0;
-    opacity: 0;
+@media (min-width: 768px) {
+    // O texto mantém a largura do menu aberto enquanto a coluna é animada.
+    .sidebar-link > span {
+        flex-shrink: 0;
+        max-width: calc(
+            var(--sidebar-open-width) - #{2 * ($sidebar-padding + $link-padding) + $link-gap + $link-icon-size}
+            - #{2 * $link-border} - var(--label-inset, 0px)
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-link > span,
+    .dropdown-chevron {
+        transition: none;
+    }
 }
 
 @keyframes select-menu-item {
