@@ -1,0 +1,71 @@
+<section class="empty" aria-labelledby="empty-title">
+    <div class="empty-copy">
+        <h2 id="empty-title" class="empty-title">Seus números aparecem aqui</h2>
+        <p class="empty-text">{{ intro() }}</p>
+
+        <div class="progress-line" role="progressbar" aria-label="Passos concluídos" aria-valuemin="0" aria-valuemax="3" [attr.aria-valuenow]="doneCount()">
+            <div class="progress-track"><span [style.width.%]="(doneCount() / 3) * 100"></span></div>
+            <span class="progress-text">{{ doneCount() }} de 3 passos concluídos</span>
+        </div>
+
+        <ol class="steps">
+            @for (step of steps(); track step.title; let index = $index; let last = $last) {
+                <li class="step" [class.is-done]="step.done" [class.is-next]="!step.done && (index === 0 || steps()[index - 1].done || steps()[index - 1].optional)">
+                    <span class="step-marker" aria-hidden="true">
+                        @if (step.done) {
+                            <i class="bi bi-check-lg"></i>
+                        } @else {
+                            {{ index + 1 }}
+                        }
+                    </span>
+                    <div class="step-body">
+                        <h3 class="step-title">
+                            {{ step.title }}
+                            @if (step.optional && !step.done) {
+                                <span class="step-optional">se a empresa não começou do zero</span>
+                            }
+                        </h3>
+                        @if (step.done) {
+                            <p class="step-done"><span class="visually-hidden">Concluído: </span>{{ step.doneText }}</p>
+                        } @else {
+                            <p class="step-text">{{ step.text }}</p>
+                            @switch (index) {
+                                @case (0) {
+                                    <a routerLink="/app/chart-of-accounts" class="step-link">Abrir plano de contas</a>
+                                }
+                                @case (1) {
+                                    <a routerLink="/app/opening-balance" class="step-link">Preencher balancete inicial</a>
+                                }
+                                @case (2) {
+                                    <button type="button" class="btn btn-primary step-action" (click)="newTransaction.emit()">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                        Novo lançamento
+                                    </button>
+                                }
+                            }
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </div>
+
+    <figure class="preview" aria-hidden="true">
+        <div class="preview-figures">
+            <span class="preview-figure" style="--series: #3F8EBF"><i></i><b></b><em>R$ —</em></span>
+            <span class="preview-figure" style="--series: #E8875B"><i></i><b></b><em>R$ —</em></span>
+            <span class="preview-figure is-result" style="--series: #083551"><i></i><b></b><em>R$ —</em></span>
+        </div>
+        <svg class="preview-chart" viewBox="0 0 340 170" preserveAspectRatio="none">
+            @for (y of [30, 70, 110, 150]; track y) {
+                <line x1="14" x2="334" [attr.y1]="y" [attr.y2]="y" class="preview-grid"></line>
+            }
+            @for (bar of bars; track bar.index) {
+                <rect class="preview-bar is-revenue" [attr.x]="24 + bar.index * 26" [attr.y]="150 - bar.revenue * 120" width="8" [attr.height]="bar.revenue * 120" rx="2" [style.animation-delay.ms]="bar.index * 45"></rect>
+                <rect class="preview-bar is-expenses" [attr.x]="34 + bar.index * 26" [attr.y]="150 - bar.expenses * 120" width="8" [attr.height]="bar.expenses * 120" rx="2" [style.animation-delay.ms]="bar.index * 45 + 20"></rect>
+            }
+            <path class="preview-line" [attr.d]="resultPath"></path>
+        </svg>
+        <figcaption>Prévia de como o painel fica com lançamentos</figcaption>
+    </figure>
+</section>

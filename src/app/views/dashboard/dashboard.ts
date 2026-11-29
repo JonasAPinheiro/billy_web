@@ -5,9 +5,12 @@ import { Subscription, finalize, forkJoin, from, map, mergeMap, of, toArray } fr
 import { apiErrorMessage } from '../../core/models/api-response';
 import { BalanceSheetReport, IncomeStatementReport } from '../../core/models/financial-reports';
 import { FiscalYear } from '../../core/models/fiscal-year';
+import { MainLayout } from '../../core/main-layout/main-layout';
+import { AccountsService } from '../../core/services/accounts';
 import { FinancialReportsService } from '../../core/services/financial-reports';
 import { FiscalYearsService } from '../../core/services/fiscal-years';
 import { TransactionsService } from '../../core/services/transactions';
+import { DashboardEmptyState } from './dashboard-empty-state/dashboard-empty-state';
 import { MonthlyResult, MonthlyResultsChart } from './monthly-results-chart/monthly-results-chart';
 
 interface PeriodMonth {
@@ -111,7 +114,7 @@ function lineValue(report: IncomeStatementReport, code: string): number {
 }
 
 @Component({
-  imports: [MonthlyResultsChart, RouterLink],
+  imports: [DashboardEmptyState, MonthlyResultsChart, RouterLink],
   selector: 'app-dashboard',
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
@@ -120,6 +123,8 @@ export class Dashboard implements OnInit {
   private readonly reports = inject(FinancialReportsService);
   private readonly fiscalYearsService = inject(FiscalYearsService);
   private readonly transactions = inject(TransactionsService);
+  private readonly accounts = inject(AccountsService);
+  private readonly layout = inject(MainLayout, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
   private readonly today = isoDate(new Date());
   private loading$?: Subscription;
@@ -134,6 +139,12 @@ export class Dashboard implements OnInit {
   private readonly monthReports = signal<MonthReport[]>([]);
   readonly balance = signal<BalanceSheetReport | null>(null);
   readonly baseDate = signal('');
+  /** Os números do exercício escolhido já chegaram pelo menos uma vez. */
+  readonly loaded = signal(false);
+  /** null enquanto não se sabe se o plano de contas tem contas. */
+  readonly hasAccounts = signal<boolean | null>(null);
+  /** O exercício tem algum lançamento além do balancete inicial. */
+  readonly hasEntries = signal(false);
 
   readonly selectedIndex = computed(() => {
     const selected = this.selected();
@@ -184,6 +195,11 @@ export class Dashboard implements OnInit {
     if (!available.length) return null;
     return available.reduce((best, month) => (month.result > best.result ? month : best));
   });
+
+  readonly hasMovement = computed(() => this.totals().revenue !== 0 || this.totals().expenses !== 0);
+
+  /** Exercício sem nenhum lançamento: mostra os primeiros passos no lugar do painel. */
+  readonly showEmptyState = computed(() => this.loaded() && !this.hasMovement() && !this.hasEntries());
 
   readonly topExpenses = computed<ExpenseItem[]>(() => {
     const byAccount = new Map<string, { label: string; value: number }>();
@@ -281,6 +297,7 @@ export class Dashboard implements OnInit {
     const next = this.fiscalYears()[this.selectedIndex() + step];
     if (!next || this.loading()) return;
     this.selected.set(next);
+    this.loaded.set(false);
     this.load();
   }
 
@@ -325,19 +342,38 @@ export class Dashboard implements OnInit {
     const balance =
       baseDate >= fiscalYear.dataInicio ? this.reports.balanceSheet(baseDate) : of(null);
 
-    this.loading$ = forkJoin({ monthly, balance })
+    const entries = this.transactions.hasEntries(fiscalYear.dataInicio, fiscalYear.dataFim);
+
+    this.loading$ = forkJoin({ monthly, balance, entries })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
-        next: ({ monthly, balance }) => {
+        next: ({ monthly, balance, entries }) => {
           this.monthReports.set(monthly);
+          this.hasEntries.set(entries);
           this.balance.set(balance);
           this.baseDate.set(balance ? baseDate : '');
+          this.loaded.set(true);
+          if (this.showEmptyState()) this.checkAccounts();
         },
         error: (failure: unknown) =>
           this.error.set(apiErrorMessage(failure, 'Não foi possível carregar os dados do painel.')),
+      });
+  }
+
+  openNewTransaction(): void {
+    this.layout?.openNewTransactionModal();
+  }
+
+  private checkAccounts(): void {
+    this.accounts
+      .list(1)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => this.hasAccounts.set(page.accounts.length > 0),
+        error: () => this.hasAccounts.set(null),
       });
   }
 

@@ -170,6 +170,8 @@ export class MonthlyResultsChart implements AfterViewInit {
   );
 
   ngAfterViewInit(): void {
+    // Ambientes sem ResizeObserver (testes com jsdom) usam a largura padrão.
+    if (typeof ResizeObserver === 'undefined') return;
     const element = this.plot().nativeElement;
     const observer = new ResizeObserver(([entry]) => {
       const next = Math.round(entry.contentRect.width);

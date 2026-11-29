@@ -1,104 +1,86 @@
 @use '../../../styles/variables' as *;
 
-$receita: #3F8EBF;
+// Tokens da página
+$tinta: $cor-texto;          // #083551 — textos e números
+$azul: $azul-escuro;         // #3F8EBF — receitas, ações
+$ceu: $azul-claro;           // #52BDFF — foco
+$nevoa: #F3F8FB;             // áreas rebaixadas
+$apagado: #5d7282;           // texto secundário (contraste AA sobre branco e névoa)
 $despesa: #E8875B;
 $patrimonio: #8B6FC9;
-$positivo: #1f8a5b;
 $negativo: #c2413c;
 
-.view-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1.5rem;
+:host {
+    display: block;
+    max-width: 72rem;
 }
 
-// Seletor de ano
-.year-picker {
-    display: inline-flex;
+// Cabeçalho
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.period {
+    display: flex;
     align-items: center;
     gap: .25rem;
-    padding: .3rem;
-    background: rgba($azul-claro, .14);
-    border: 1px solid rgba($azul-escuro, .25);
-    border-radius: 999px;
 }
 
-.fiscal-year-picker {
+.period-name {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: .4rem;
-}
-
-.fiscal-year-period {
-    color: #6b7c88;
-    font-size: .8rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.year-value {
-    display: inline-flex;
     align-items: center;
-    gap: .5rem;
+    min-width: 9rem;
     padding: 0 .5rem;
-    color: $cor-texto;
-    font-family: $titulo-font;
-    font-weight: 800;
-    white-space: nowrap;
+    line-height: 1.2;
+
+    span {
+        font-family: $titulo-font;
+        font-weight: 800;
+    }
+
+    small {
+        color: #1f8a5b;
+        font-size: .8rem;
+    }
+
+    small.is-closed {
+        color: $apagado;
+    }
 }
 
-.status-dot {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    color: $positivo;
-    font-family: $texto-font;
-    font-size: .75rem;
-    font-weight: 700;
-}
-
-.status-dot::before {
-    width: .4rem;
-    height: .4rem;
-    content: '';
-    background: currentColor;
-    border-radius: 50%;
-}
-
-.status-dot.is-closed {
-    color: #6c757d;
-}
-
-.no-fiscal-year {
-    margin-top: 2.5rem;
-}
-
-.year-step {
+.period-step {
     display: grid;
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
     padding: 0;
-    color: $azul-escuro;
+    color: $azul;
     background: transparent;
     border: 0;
-    border-radius: 999px;
+    border-radius: .6rem;
     place-items: center;
-    transition: background .2s ease;
 }
 
-.year-step:hover:not(:disabled) {
-    background: rgba(white, .8);
+.period-step:hover:not(:disabled) {
+    background: $nevoa;
 }
 
-.year-step:disabled {
-    opacity: .4;
+.period-step:focus-visible {
+    outline: 2px solid $ceu;
+    outline-offset: 2px;
 }
 
-.year-step.refresh {
-    margin-left: .25rem;
-    border-left: 1px solid rgba($azul-escuro, .2);
-    border-radius: 0 999px 999px 0;
+.period-step:disabled {
+    opacity: .35;
 }
 
 .is-spinning {
@@ -106,238 +88,232 @@ $negativo: #c2413c;
     animation: spin .9s linear infinite;
 }
 
-.load-error {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem;
-    margin-top: 2.5rem;
-    padding: 1.25rem 1.5rem;
-    color: $negativo;
-    background: rgba($negativo, .06);
-    border: 1px solid rgba($negativo, .25);
-    border-radius: 1rem;
+.notice {
+    max-width: 40rem;
+    margin-top: 3rem;
+    font-size: 1.1rem;
+
+    p {
+        margin-bottom: 1rem;
+    }
 }
 
-// Indicadores
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-top: 2.5rem;
-    transition: opacity .3s ease;
+.notice.is-error p {
+    color: $negativo;
+}
+
+.page-text {
+    margin: .35rem 0 0;
+    color: $apagado;
 }
 
 .is-loading {
-    opacity: .5;
+    opacity: .45;
 }
 
-.kpi-card {
+// Faixa de indicadores: quatro colunas iguais numa única peça
+.figures {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 2.5rem 0 0;
+    border: 1px solid rgba($azul-escuro, .16);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    transition: opacity .3s ease;
+}
+
+.figure {
     display: flex;
     flex-direction: column;
-    gap: .3rem;
     min-width: 0;
-    padding: 1.35rem 1.5rem;
-    background: rgba(white, .62);
-    border: 1px solid rgba($azul-escuro, .15);
-    border-radius: 1rem;
-    transition: transform .2s ease, box-shadow .2s ease;
+    padding: 1.5rem 1.5rem 1.4rem;
+
+    & + & {
+        border-left: 1px solid rgba($azul-escuro, .16);
+    }
+
+    // Traço curto com a cor da série no gráfico: liga o número à legenda
+    dt::before {
+        display: block;
+        width: 1.5rem;
+        height: 3px;
+        margin-bottom: .9rem;
+        content: '';
+        background: var(--series);
+        border-radius: 2px;
+    }
+
+    dt {
+        color: $apagado;
+        font-size: .95rem;
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+    }
 }
 
-.kpi-card:hover {
-    box-shadow: 0 .75rem 1.75rem rgba($azul-escuro, .1);
-    transform: translateY(-.15rem);
+.figure-revenue {
+    --series: #{$azul};
 }
 
-.kpi-card.is-highlight {
-    background: linear-gradient(135deg, rgba($azul-claro, .18), rgba($azul-escuro, .1));
-    border-color: rgba($azul-escuro, .3);
+.figure-expenses {
+    --series: #{$despesa};
 }
 
-.kpi-card.is-highlight.is-loss {
-    background: linear-gradient(135deg, rgba($negativo, .08), rgba($negativo, .03));
-    border-color: rgba($negativo, .3);
+.figure-result {
+    --series: #{$tinta};
+    background: $nevoa;
 }
 
-.kpi-card.is-loss .kpi-value {
-    color: $negativo;
+.figure-equity {
+    --series: #{$patrimonio};
 }
 
-.kpi-icon {
-    display: grid;
-    width: 2.4rem;
-    height: 2.4rem;
-    margin-bottom: .5rem;
-    font-size: 1.1rem;
-    border-radius: .75rem;
-    place-items: center;
-}
-
-.kpi-icon.is-revenue {
-    color: $receita;
-    background: rgba($receita, .14);
-}
-
-.kpi-icon.is-expenses {
-    color: #b85a30;
-    background: rgba($despesa, .16);
-}
-
-.kpi-icon.is-result {
-    color: white;
-    background: $azul-escuro;
-}
-
-.kpi-card.is-loss .kpi-icon.is-result {
-    background: $negativo;
-}
-
-.kpi-icon.is-equity {
-    color: #6a4fb0;
-    background: rgba($patrimonio, .15);
-}
-
-.kpi-label {
-    color: $azul-escuro;
-    font-size: .8rem;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-}
-
-.kpi-value {
+.figure-value {
+    margin-top: .35rem !important;
     overflow: hidden;
-    font-size: 1.45rem;
+    font-family: $titulo-font;
+    // Tamanho acompanha a largura da faixa, para valores de seis dígitos caberem inteiros
+    font-size: clamp(1.1rem, 2.15cqi, 1.6rem);
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
+    line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.kpi-hint {
-    color: #6b7c88;
-    font-size: .82rem;
+.figure-note {
+    margin-top: .4rem !important;
+    color: $apagado;
+    font-size: .875rem;
 }
 
-// Cartões
-.dashboard-card {
-    min-width: 0;
-    padding: 1.75rem;
-    background: rgba(white, .62);
-    border: 1px solid rgba($azul-escuro, .15);
-    border-radius: 1rem;
+.figure-result.is-loss {
+    --series: #{$negativo};
+
+    dt,
+    .figure-value {
+        color: $negativo;
+    }
 }
 
-.chart-card {
-    margin-top: 1.5rem;
+
+// Títulos de seção
+.section-title {
+    margin: 0 0 .4rem;
+    font-size: 1.15rem;
 }
 
-.card-heading {
+.section-text {
+    max-width: 36rem;
+    margin: 0 0 1.5rem;
+    color: $apagado;
+    font-size: .95rem;
+    line-height: 1.55;
+}
+
+.minor-title {
+    margin: 2.25rem 0 1rem;
+    font-size: 1rem;
+}
+
+// Gráfico mensal
+.chart-area {
+    margin-top: 2.5rem;
+    padding: 2rem 2rem 1.5rem;
+    background: $nevoa;
+    border-radius: 1.25rem;
+}
+
+.chart-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 0 2rem;
 }
 
-.card-heading p {
-    color: #6b7c88;
-    font-size: .9rem;
+.best-month {
+    margin: .1rem 0 1.5rem;
+    color: $apagado;
+    font-size: .95rem;
+
+    strong {
+        color: $tinta;
+        font-family: $titulo-font;
+        font-weight: 800;
+    }
 }
 
-.insight-chip {
+// Parte de baixo: duas colunas de pesos diferentes, separadas por espaço
+.lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 4rem;
+    margin-top: 4rem;
+}
+
+// Patrimônio
+.ledger {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: .1rem;
-    color: #6b7c88;
-    font-size: .8rem;
-    text-align: right;
-}
-
-.insight-chip strong {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    color: $cor-texto;
-    font-size: 1rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.insight-chip i {
-    color: $azul-escuro;
-}
-
-.dashboard-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 1.5rem;
-    margin-top: 1.5rem;
 }
 
-.card-empty {
+.ledger-caption {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: .6rem;
-    min-height: 12rem;
-    color: #6b7c88;
-    font-size: .9rem;
-    text-align: center;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1.5rem;
+    margin-bottom: .5rem;
+    font-size: .95rem;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+    }
+
+    strong,
+    em {
+        font-family: $titulo-font;
+        font-style: normal;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
 }
 
-.card-empty i {
-    color: rgba($azul-escuro, .45);
-    font-size: 1.75rem;
-}
-
-.empty-action {
-    --bs-btn-color: #{$azul-escuro};
-    --bs-btn-border-color: #{$azul-escuro};
-    --bs-btn-hover-bg: #{$azul-escuro};
-    --bs-btn-hover-border-color: #{$azul-escuro};
-}
-
-// Estrutura patrimonial
-.equity-bars {
-    display: flex;
-    flex-direction: column;
-    gap: .9rem;
-}
-
-.equity-row {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
-}
-
-.equity-label {
-    font-size: .9rem;
-    font-weight: 700;
-}
-
-.equity-track {
+.ledger-track {
     display: flex;
     gap: 2px;
-    height: 2rem;
+    height: 1.75rem;
     overflow: hidden;
-    background: rgba($azul-escuro, .06);
-    border-radius: .5rem;
+    background: $nevoa;
+    border-radius: .4rem;
+
+    span {
+        height: 100%;
+        transition: width .6s cubic-bezier(.33, 1, .68, 1);
+    }
+
+    span:last-child {
+        border-radius: 0 .4rem .4rem 0;
+    }
 }
 
-.equity-segment {
-    height: 100%;
-    transition: width .6s cubic-bezier(.33, 1, .68, 1);
-}
-
-.equity-segment:last-child {
-    border-radius: 0 .5rem .5rem 0;
+.swatch {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: .2rem;
 }
 
 .is-assets {
-    background: $receita;
+    background: $azul;
 }
 
 .is-liabilities {
@@ -352,155 +328,128 @@ $negativo: #c2413c;
     background: $despesa;
 }
 
-.equity-amount {
-    min-width: 7rem;
-    font-size: .9rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    text-align: right;
-}
-
-.equity-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem 1.5rem;
-    margin: 1.25rem 0 0;
-    padding: 0;
-    font-size: .85rem;
-    list-style: none;
-}
-
-.equity-legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-}
-
-.equity-legend b {
-    font-variant-numeric: tabular-nums;
-}
-
-.legend-swatch {
-    display: inline-block;
-    width: .7rem;
-    height: .7rem;
-    border-radius: .2rem;
-}
-
-.indicator-grid {
+.facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1.5rem;
+    gap: 2rem;
+    margin: 2.5rem 0 0;
+
+    dt {
+        margin-bottom: .35rem;
+        color: $apagado;
+        font-size: .9rem;
+        font-weight: 400;
+    }
+
+    dd {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        margin: 0;
+        font-size: .9rem;
+        line-height: 1.5;
+    }
+
+    strong {
+        font-family: $titulo-font;
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
 }
 
-.indicator {
+// Barras de lista (composição do ativo e despesas)
+.bars,
+.ranking {
     display: flex;
     flex-direction: column;
-    gap: .25rem;
-    padding: 1rem 1.15rem;
-    background: rgba($azul-claro, .08);
-    border-radius: .85rem;
-}
-
-.indicator-label {
-    color: $azul-escuro;
-    font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-}
-
-.indicator-value {
-    font-size: 1.35rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.indicator-hint {
-    color: #6b7c88;
-    font-size: .8rem;
-}
-
-.indicator-hint i {
-    margin-right: .2rem;
-}
-
-.subheading {
-    margin: 1.75rem 0 .9rem;
-    color: $azul-escuro;
-    font-family: $texto-font;
-    font-size: .8rem;
-    font-weight: 700;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-}
-
-.composition-list,
-.expense-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    gap: 1.1rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.expense-list {
-    gap: 1.25rem;
-}
-
-.composition-text,
-.expense-text {
+.bar-caption {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: .4rem;
-    font-size: .9rem;
+    font-size: .95rem;
 }
 
-.expense-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.composition-text span:last-child,
-.expense-value {
-    color: #6b7c88;
+.bar-value {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+
+    em {
+        color: $apagado;
+        font-style: normal;
+    }
 }
 
-.composition-text b,
-.expense-value b {
-    color: $cor-texto;
-}
-
-.mini-track {
-    height: .55rem;
+.bar-track {
+    height: .5rem;
     overflow: hidden;
-    background: rgba($azul-escuro, .07);
-    border-radius: 999px;
+    background: $nevoa;
+    border-radius: .25rem;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: .25rem;
+        transition: width .6s cubic-bezier(.33, 1, .68, 1);
+    }
 }
 
-.mini-track span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    transition: width .6s cubic-bezier(.33, 1, .68, 1);
+// Ranking de despesas
+.ranking li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: .75rem;
+}
+
+.rank {
+    color: rgba($tinta, .35);
+    font-family: $titulo-font;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: right;
+}
+
+.ranking li:first-child .rank {
+    color: $despesa;
+}
+
+.rank-name {
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.ranking .bar-caption {
+    align-items: baseline;
 }
 
 .is-negative {
     color: $negativo;
 }
 
-.balance-warning {
+.warning {
     display: flex;
     gap: .5rem;
-    margin: 1.5rem 0 0;
+    margin: 2rem 0 0;
     color: $negativo;
-    font-size: .85rem;
+    font-size: .9rem;
+}
+
+.ghost-button {
+    --bs-btn-color: #{$azul};
+    --bs-btn-border-color: #{$azul};
+    --bs-btn-hover-bg: #{$azul};
+    --bs-btn-hover-border-color: #{$azul};
+    --bs-btn-active-bg: #{$azul};
 }
 
 @keyframes spin {
@@ -509,36 +458,33 @@ $negativo: #c2413c;
     }
 }
 
-@media (max-width: 1199.98px) {
-    .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (prefers-reduced-motion: reduce) {
+    .is-spinning {
+        animation: none;
     }
 
-    .dashboard-columns {
-        grid-template-columns: minmax(0, 1fr);
+    .figures,
+    .ledger-track span,
+    .bar-track span {
+        transition: none;
     }
 }
 
-@media (max-width: 575.98px) {
-    .view-header {
-        flex-direction: column;
+@media (max-width: 1199.98px) {
+    .figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .kpi-grid,
-    .indicator-grid {
+    .figure:nth-child(3) {
+        border-left: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+        border-top: 1px solid rgba($azul-escuro, .16);
+    }
+
+    .lower {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dashboard-card {
-        padding: 1.25rem;
-    }
-
-    .equity-row {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .equity-track {
-        grid-column: 1 / -1;
-        grid-row: 2;
+        gap: 3.5rem;
     }
 }

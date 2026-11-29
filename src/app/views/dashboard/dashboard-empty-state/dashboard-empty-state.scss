@@ -1,0 +1,328 @@
+@use '../../../../styles/variables' as *;
+
+$tinta: $cor-texto;
+$azul: $azul-escuro;
+$ceu: $azul-claro;
+$nevoa: #F3F8FB;
+$apagado: #5d7282;
+$despesa: #E8875B;
+$positivo: #1f8a5b;
+
+:host {
+    display: block;
+}
+
+.empty {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4rem;
+    margin-top: 2.5rem;
+}
+
+// Texto e passos
+.empty-title {
+    margin: 0;
+    font-size: 1.85rem;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.empty-text,
+.step-text {
+    text-wrap: pretty;
+}
+
+.empty-text {
+    max-width: 30rem;
+    margin: .85rem 0 0;
+    color: $apagado;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.progress-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 30rem;
+    margin-top: 2rem;
+}
+
+.progress-track {
+    flex: 1;
+    height: .4rem;
+    overflow: hidden;
+    background: $nevoa;
+    border-radius: .2rem;
+
+    span {
+        display: block;
+        height: 100%;
+        background: $azul;
+        border-radius: .2rem;
+        transition: width .5s cubic-bezier(.33, 1, .68, 1);
+    }
+}
+
+.progress-text {
+    color: $apagado;
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.steps {
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 1.75rem;
+}
+
+// Linha que liga um passo ao seguinte: mostra que é uma sequência
+.step:not(:last-child)::before {
+    position: absolute;
+    top: 2.5rem;
+    bottom: .25rem;
+    left: calc(1.125rem - 1px);
+    width: 2px;
+    content: '';
+    background: rgba($azul-escuro, .15);
+    border-radius: 1px;
+}
+
+.step.is-done:not(:last-child)::before {
+    background: $azul;
+}
+
+.step-marker {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: $apagado;
+    font-family: $titulo-font;
+    font-size: .95rem;
+    font-weight: 800;
+    background: white;
+    border: 2px solid rgba($azul-escuro, .2);
+    border-radius: 50%;
+    place-items: center;
+}
+
+.step.is-next .step-marker {
+    color: $azul;
+    border-color: $azul;
+}
+
+.step.is-done .step-marker {
+    color: white;
+    background: $azul;
+    border-color: $azul;
+}
+
+.step-body {
+    padding-top: .3rem;
+}
+
+.step-title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.step-optional {
+    display: block;
+    margin-top: .1rem;
+    color: $apagado;
+    font-family: $texto-font;
+    font-size: .85rem;
+    font-weight: 400;
+}
+
+.step.is-done .step-title {
+    color: $apagado;
+}
+
+.step-text {
+    max-width: 28rem;
+    margin: .35rem 0 .75rem;
+    color: $apagado;
+    font-size: .95rem;
+    line-height: 1.5;
+}
+
+.step-done {
+    margin: .3rem 0 0;
+    color: $positivo;
+    font-size: .9rem;
+}
+
+.step-link {
+    color: $azul;
+    font-size: .95rem;
+    text-decoration: none;
+    text-underline-offset: .2em;
+}
+
+.step-link:hover {
+    text-decoration: underline;
+}
+
+.step-link:focus-visible,
+.step-action:focus-visible {
+    outline: 2px solid $ceu;
+    outline-offset: 3px;
+}
+
+.step-action {
+    --bs-btn-bg: #{$azul};
+    --bs-btn-border-color: #{$azul};
+    --bs-btn-hover-bg: #357CA8;
+    --bs-btn-hover-border-color: #357CA8;
+    --bs-btn-active-bg: #2F6F96;
+    --bs-btn-active-border-color: #2F6F96;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: .6rem;
+}
+
+// Prévia esboçada do painel
+.preview {
+    margin: 0;
+    padding: 1.75rem 1.75rem 1.25rem;
+    background: $nevoa;
+    border-radius: 1.25rem;
+
+    figcaption {
+        margin-top: 1rem;
+        color: $apagado;
+        font-size: .85rem;
+        text-align: center;
+    }
+}
+
+.preview-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
+    background: white;
+    border: 1px solid rgba($azul-escuro, .12);
+    border-radius: .85rem;
+}
+
+.preview-figure {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    padding: .9rem 1rem;
+
+    & + & {
+        border-left: 1px solid rgba($azul-escuro, .12);
+    }
+
+    i {
+        width: 1rem;
+        height: 3px;
+        background: var(--series);
+        border-radius: 2px;
+    }
+
+    b {
+        width: 55%;
+        height: .45rem;
+        background: rgba($azul-escuro, .12);
+        border-radius: .2rem;
+    }
+
+    em {
+        color: rgba($tinta, .4);
+        font-family: $titulo-font;
+        font-size: 1.05rem;
+        font-style: normal;
+        font-weight: 800;
+    }
+}
+
+.preview-figure.is-result {
+    background: rgba($azul-claro, .08);
+}
+
+.preview-chart {
+    display: block;
+    width: 100%;
+    height: 11rem;
+    margin-top: 1.25rem;
+}
+
+.preview-grid {
+    stroke: rgba($azul-escuro, .1);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.preview-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow .7s cubic-bezier(.33, 1, .68, 1) both;
+}
+
+.preview-bar.is-revenue {
+    fill: rgba($azul, .55);
+}
+
+.preview-bar.is-expenses {
+    fill: rgba($despesa, .55);
+}
+
+.preview-line {
+    fill: none;
+    stroke: rgba($tinta, .45);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    animation: fade-in .6s .55s ease both;
+}
+
+@keyframes grow {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preview-bar,
+    .preview-line {
+        animation: none;
+    }
+
+    .progress-track span {
+        transition: none;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .empty {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+    }
+
+    .preview {
+        max-width: 36rem;
+    }
+}
