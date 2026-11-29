@@ -2,6 +2,8 @@ import { money as formatMoney } from '../../core/accounting/transaction-format';
 import { Account } from '../../core/models/account';
 import { FixedAsset } from '../../core/models/fixed-asset';
 
+export { maskMoneyInput, moneyToInput } from '../../core/accounting/money-input';
+
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MONTH_NAMES = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -69,30 +71,6 @@ export function assetAccounts(accounts: Account[], depreciates: boolean): Accoun
 /** Contas de contrapartida: quem paga ou recebe (bancos, caixa, fornecedores…). Exclui contas de sistema. */
 export function counterpartAccounts(accounts: Account[], excludeId?: string): Account[] {
   return accounts.filter((account) => account.ativa && !account.funcaoSistema && account.id !== excludeId);
-}
-
-const moneyInputFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** Centavos → texto do campo ("123456" → "1.234,56"); vazio quando zero, para mostrar o placeholder. */
-function centsToInput(cents: number): string {
-  return cents ? moneyInputFormat.format(cents / 100) : '';
-}
-
-/**
- * Máscara de dinheiro estilo caixa registradora: só dígitos, preenchendo da direita
- * (digitar 12345 resulta em "123,45"). Atualiza o campo e devolve o texto formatado.
- */
-export function maskMoneyInput(event: Event): string {
-  const input = event.target as HTMLInputElement;
-  const digits = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 15);
-  const formatted = centsToInput(Number(digits || '0'));
-  input.value = formatted;
-  return formatted;
-}
-
-/** Valor da API ("1234.5") → texto do campo com máscara ("1.234,50"). */
-export function moneyToInput(value: string): string {
-  return centsToInput(Math.round(Number(value) * 100));
 }
 
 export function todayIso(): string {

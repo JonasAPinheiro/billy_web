@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { maskMoneyInput, moneyToInput } from '../../core/accounting/money-input';
 import { apiErrorMessage } from '../../core/models/api-response';
 import { StockProduct } from '../../core/models/inventory';
 import { InventoryService } from '../../core/services/inventory';
@@ -21,6 +22,22 @@ export class ProductEditor implements OnInit {
   readonly saved = output<StockProduct>();
   readonly saving = signal(false);
   readonly error = signal('');
+  readonly maskMoney = maskMoneyInput;
+  readonly unitOptions = [
+    { value: 'UN', label: 'Unidade (un)' },
+    { value: 'KG', label: 'Quilograma (kg)' },
+    { value: 'G', label: 'Grama (g)' },
+    { value: 'L', label: 'Litro (L)' },
+    { value: 'ML', label: 'Mililitro (mL)' },
+    { value: 'M', label: 'Metro (m)' },
+    { value: 'CM', label: 'Centímetro (cm)' },
+    { value: 'M2', label: 'Metro quadrado (m²)' },
+    { value: 'M3', label: 'Metro cúbico (m³)' },
+    { value: 'CX', label: 'Caixa (cx)' },
+    { value: 'PCT', label: 'Pacote (pct)' },
+    { value: 'PAR', label: 'Par' },
+    { value: 'DZ', label: 'Dúzia (dz)' },
+  ];
 
   code = '';
   name = '';
@@ -35,7 +52,10 @@ export class ProductEditor implements OnInit {
       this.code = product.codigo;
       this.name = product.nome;
       this.unit = product.unidade;
-      this.salePrice = product.precoVenda?.replace('.', ',') ?? '';
+      if (this.unit && !this.unitOptions.some((option) => option.value === this.unit)) {
+        this.unitOptions.push({ value: this.unit, label: this.unit });
+      }
+      this.salePrice = product.precoVenda ? moneyToInput(product.precoVenda, true) : '';
       this.minimum = product.estoqueMinimo.replace('.', ',');
       this.active = product.ativo;
     }
@@ -54,7 +74,7 @@ export class ProductEditor implements OnInit {
       return;
     }
 
-    const precoVenda = stockDecimal(this.salePrice, 13, 2);
+    const precoVenda = stockDecimal(this.salePrice.replaceAll('.', ''), 13, 2);
     const estoqueMinimo = stockDecimal(this.minimum, 12, 3);
     if (!estoqueMinimo || (this.salePrice.trim() && !precoVenda)) {
       this.error.set(

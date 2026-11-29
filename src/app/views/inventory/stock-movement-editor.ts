@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
@@ -25,7 +25,6 @@ export class StockMovementEditor implements OnInit {
   private readonly inventory = inject(InventoryService);
   private readonly accountsService = inject(AccountsService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly initialProductId = input('');
   readonly closed = output<void>();
   readonly saved = output<StockMovementResult>();
   readonly products = signal<StockProduct[]>([]);
@@ -77,7 +76,6 @@ export class StockMovementEditor implements OnInit {
   }
 
   ngOnInit(): void {
-    this.productId = this.initialProductId();
     this.load();
   }
 

@@ -11,11 +11,15 @@
             </div>
             <div class="col-sm-4">
                 <label class="form-label" for="product-unit">Unidade</label>
-                <input id="product-unit" name="unit" class="form-control" [(ngModel)]="unit" maxlength="10" required>
+                <select id="product-unit" name="unit" class="form-select" [(ngModel)]="unit" required>
+                    @for (option of unitOptions; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                    }
+                </select>
             </div>
             <div class="col-sm-4">
                 <label class="form-label" for="product-price">Preço de venda (R$)</label>
-                <input id="product-price" name="price" class="form-control" [(ngModel)]="salePrice" inputmode="decimal" placeholder="Opcional">
+                <input id="product-price" name="price" class="form-control" inputmode="numeric" autocomplete="off" [value]="salePrice" (input)="salePrice = maskMoney($event, true)" placeholder="Opcional">
             </div>
             <div class="col-sm-4">
                 <label class="form-label" for="product-minimum">Estoque mínimo</label>

@@ -57,6 +57,10 @@
     gap: 1.25rem;
 }
 
+.full-width {
+    grid-column: 1 / -1;
+}
+
 .modal-actions {
     display: flex;
     justify-content: flex-end;

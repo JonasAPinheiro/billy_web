@@ -170,24 +170,29 @@ describe('Controle de estoque', () => {
   });
 
   it('creates a product and accepts catalog updates without posting a stock movement', async () => {
+    const createdProduct = { ...product, unidade: 'KG', precoVenda: '1234.56' };
     expectGet(positionUrl).flush(ok(position));
     click('Novo produto');
     await fixture.whenStable();
+    const unit = element.querySelector<HTMLSelectElement>('select#product-unit')!;
+    expect(unit.value).toBe('UN');
     setField('#product-code', product.codigo);
     setField('#product-name', product.nome);
-    setField('#product-price', '100,25');
+    setField('#product-unit', createdProduct.unidade);
+    setField('#product-price', '123456');
+    expect(element.querySelector<HTMLInputElement>('#product-price')?.value).toBe('1.234,56');
     setField('#product-minimum', '10,125');
     submitDialog();
     const create = http.expectOne({ method: 'POST', url: productsUrl });
     expect(create.request.body).toEqual({
       codigo: product.codigo,
       nome: product.nome,
-      unidade: 'UN',
-      precoVenda: '100.25',
+      unidade: createdProduct.unidade,
+      precoVenda: createdProduct.precoVenda,
       estoqueMinimo: '10.125',
     });
-    create.flush(ok(product), { status: 201, statusText: 'Created' });
-    expectGet(productsUrl).flush(ok([product]));
+    create.flush(ok(createdProduct), { status: 201, statusText: 'Created' });
+    expectGet(productsUrl).flush(ok([createdProduct]));
     expectGet(positionUrl).flush(ok(position));
     fixture.detectChanges();
     expect(element.textContent).toContain('MERC-001 salvo');
@@ -195,16 +200,86 @@ describe('Controle de estoque', () => {
     element.querySelector<HTMLButtonElement>('button[aria-label="Editar Camiseta"]')!.click();
     fixture.detectChanges();
     await fixture.whenStable();
+    expect(element.querySelector<HTMLInputElement>('#product-price')?.value).toBe('1.234,56');
+    setField('#product-name', 'Camiseta básica');
     element.querySelector<HTMLInputElement>('#product-active')!.click();
     submitDialog();
     const update = http.expectOne({ method: 'PATCH', url: `${productsUrl}/${product.id}` });
     expect(update.request.body.ativo).toBe(false);
+    expect(update.request.body.nome).toBe('Camiseta básica');
+    expect(update.request.body.unidade).toBe(createdProduct.unidade);
+    expect(update.request.body.precoVenda).toBe(createdProduct.precoVenda);
     http.expectNone({ method: 'POST', url: movementsUrl });
-    update.flush(ok({ ...product, ativo: false }));
-    expectGet(productsUrl).flush(ok([{ ...product, ativo: false }]));
+    const updated = { ...createdProduct, nome: 'Camiseta básica', ativo: false };
+    update.flush(ok(updated));
+    expectGet(productsUrl).flush(ok([updated]));
     expectGet(positionUrl).flush(ok(position));
     fixture.detectChanges();
     expect(element.querySelector('tbody')?.textContent).toContain('Inativo');
+  });
+
+  it('keeps zero distinct from a cleared sale price', async () => {
+    expectGet(positionUrl).flush(ok(position));
+    click('Produtos');
+    expectGet(productsUrl).flush(ok([{ ...product, precoVenda: '0.00' }]));
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('button[aria-label="Editar Camiseta"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const price = element.querySelector<HTMLInputElement>('#product-price')!;
+    expect(price.value).toBe('0,00');
+    setField('#product-price', '0');
+    expect(price.value).toBe('0,00');
+    setField('#product-price', '');
+    expect(price.value).toBe('');
+    submitDialog();
+
+    const update = http.expectOne({ method: 'PATCH', url: `${productsUrl}/${product.id}` });
+    expect(update.request.body.precoVenda).toBeNull();
+    const updated = { ...product, precoVenda: null };
+    update.flush(ok(updated));
+    expectGet(productsUrl).flush(ok([updated]));
+    expectGet(positionUrl).flush(ok(position));
+  });
+
+  it('deactivates a product directly from the catalog and keeps the stock quantities', () => {
+    expectGet(positionUrl).flush(ok(position));
+    click('Produtos');
+    expectGet(productsUrl).flush(ok([product]));
+    fixture.detectChanges();
+
+    const actions = element.querySelectorAll('tbody button');
+    expect(Array.from(actions, (button) => button.textContent?.trim())).toEqual(['Editar', 'Desativar']);
+    click('Desativar');
+    const patch = http.expectOne({ method: 'PATCH', url: `${productsUrl}/${product.id}` });
+    expect(patch.request.body).toEqual({ ativo: false });
+    expect(patch.request.headers.get('Authorization')).toBe('Bearer access-token');
+    http.expectNone({ method: 'POST', url: movementsUrl });
+    const inactive = { ...product, ativo: false };
+    patch.flush(ok(inactive));
+    expectGet(productsUrl).flush(ok([inactive]));
+    expectGet(positionUrl).flush(ok(position));
+    fixture.detectChanges();
+
+    expect(element.querySelector('tbody')?.textContent).toContain('Inativo');
+    expect(element.querySelector('tbody')?.textContent).toContain('8,000 UN');
+    expect(element.querySelector('[aria-label="Desativar Camiseta"]')).toBeNull();
+    expect(element.querySelector('[aria-label="Editar Camiseta"]')).toBeTruthy();
+  });
+
+  it('keeps a previously saved unit available when editing a product', async () => {
+    expectGet(positionUrl).flush(ok(position));
+    click('Produtos');
+    expectGet(productsUrl).flush(ok([{ ...product, unidade: 'DÚZIA' }]));
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('button[aria-label="Editar Camiseta"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const unit = element.querySelector<HTMLSelectElement>('select#product-unit')!;
+    expect(unit.value).toBe('DÚZIA');
+    expect(Array.from(unit.options, (option) => option.value)).toContain('L');
   });
 
   it('posts a sale with the catalog price and displays both accounting entries from the backend', async () => {

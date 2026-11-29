@@ -24,8 +24,14 @@ export class ChartOfAccounts implements OnInit {
   readonly listLoading = signal(false);
   readonly listError = signal('');
   readonly domainsError = signal('');
-  readonly createdAccount = signal<Account | null>(null);
-  isNewAccountModalOpen = false;
+  readonly importing = signal(false);
+  readonly updatingAccount = signal(false);
+  readonly editor = signal<{ account: Account | null } | null>(null);
+  readonly feedback = signal<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  get actionsBlocked(): boolean {
+    return this.importing() || this.updatingAccount() || !!this.editor();
+  }
 
   ngOnInit(): void {
     this.loadAccounts();
@@ -65,18 +71,72 @@ export class ChartOfAccounts implements OnInit {
       });
   }
 
-  openNewAccountModal(): void {
-    this.createdAccount.set(null);
-    this.isNewAccountModalOpen = true;
+  openAccountEditor(account: Account | null = null): void {
+    if (this.actionsBlocked) return;
+    this.feedback.set(null);
+    this.editor.set({ account });
   }
 
-  closeNewAccountModal(): void {
-    this.isNewAccountModalOpen = false;
-  }
-
-  onAccountCreated(account: Account): void {
-    this.closeNewAccountModal();
-    this.createdAccount.set(account);
+  onAccountSaved(account: Account): void {
+    const action = this.editor()?.account ? 'atualizada' : 'criada';
+    this.editor.set(null);
+    this.feedback.set({
+      type: 'success',
+      message: `Conta ${account.codigo} · ${account.nome} ${action} com sucesso.`,
+    });
     this.loadAccounts();
+  }
+
+  importStandardPlan(): void {
+    if (this.actionsBlocked) return;
+    this.feedback.set(null);
+    this.importing.set(true);
+
+    this.service
+      .importStandardPlan()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.importing.set(false)),
+      )
+      .subscribe({
+        next: ({ criadas, jaExistentes }) => {
+          const created = criadas === 1 ? 'conta criada' : 'contas criadas';
+          const existing = jaExistentes === 1 ? 'já cadastrada' : 'já cadastradas';
+          this.feedback.set({
+            type: 'success',
+            message: `Importação concluída. ${criadas} ${created} e ${jaExistentes} ${existing}.`,
+          });
+          this.loadAccounts();
+        },
+        error: (failure: unknown) =>
+          this.feedback.set({
+            type: 'error',
+            message: apiErrorMessage(failure, 'Não foi possível importar o plano padrão.'),
+          }),
+      });
+  }
+
+  deactivateAccount(account: Account): void {
+    if (this.actionsBlocked || !account.ativa) return;
+    this.updatingAccount.set(true);
+    this.feedback.set(null);
+
+    this.service
+      .update(account.id, { ativa: false })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.updatingAccount.set(false)),
+      )
+      .subscribe({
+        next: (updated) => {
+          this.feedback.set({ type: 'success', message: `Conta ${updated.codigo} desativada.` });
+          this.loadAccounts();
+        },
+        error: (failure: unknown) =>
+          this.feedback.set({
+            type: 'error',
+            message: apiErrorMessage(failure, 'Não foi possível desativar a conta.'),
+          }),
+      });
   }
 }

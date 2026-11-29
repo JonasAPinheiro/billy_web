@@ -24,7 +24,7 @@ import { StockReversal } from './stock-reversal';
 type InventoryTab = 'position' | 'movements' | 'products' | 'kardex';
 type InventoryModal =
   | { kind: 'product'; product: StockProduct | null }
-  | { kind: 'movement'; productId: string }
+  | { kind: 'movement' }
   | { kind: 'reversal'; movement: StockMovement }
   | {
       kind: 'accounting';
@@ -47,6 +47,8 @@ export class Inventory implements OnInit {
   readonly tab = signal<InventoryTab>('position');
   readonly modal = signal<InventoryModal | null>(null);
   readonly feedback = signal('');
+  readonly productError = signal('');
+  readonly deactivatingProduct = signal<string | null>(null);
   readonly catalog = signal<StockProduct[] | null>(null);
   readonly catalogLoading = signal(false);
   readonly catalogError = signal('');
@@ -181,13 +183,16 @@ export class Inventory implements OnInit {
   }
 
   openProduct(product: StockProduct | null = null): void {
+    if (this.deactivatingProduct()) return;
     this.feedback.set('');
+    this.productError.set('');
     this.modal.set({ kind: 'product', product });
   }
 
-  openMovement(productId = ''): void {
+  openMovement(): void {
+    if (this.deactivatingProduct()) return;
     this.feedback.set('');
-    this.modal.set({ kind: 'movement', productId });
+    this.modal.set({ kind: 'movement' });
   }
 
   openReversal(movement: StockMovement): void {
@@ -208,6 +213,32 @@ export class Inventory implements OnInit {
     this.modal.set(null);
     this.feedback.set(`Produto ${product.codigo} salvo.`);
     this.tab.set('products');
+    this.refreshProducts();
+  }
+
+  deactivateProduct(product: StockProduct): void {
+    if (!product.ativo || this.deactivatingProduct() || this.modal()) return;
+    this.deactivatingProduct.set(product.id);
+    this.feedback.set('');
+    this.productError.set('');
+
+    this.inventory
+      .updateProduct(product.id, { ativo: false })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.deactivatingProduct.set(null)),
+      )
+      .subscribe({
+        next: (updated) => {
+          this.feedback.set(`Produto ${updated.codigo} desativado.`);
+          this.refreshProducts();
+        },
+        error: (failure: unknown) =>
+          this.productError.set(apiErrorMessage(failure, 'Não foi possível desativar o produto.')),
+      });
+  }
+
+  private refreshProducts(): void {
     this.productsQuery.applyChanges({ page: 1 });
     this.positionQuery.load();
     if (this.catalog() || this.catalogLoading()) {

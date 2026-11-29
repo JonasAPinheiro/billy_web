@@ -1,8 +1,8 @@
-import { Component, DestroyRef, EventEmitter, Output, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { Account, AccountDomains, AccountOption, NewAccount } from '../../../core/models/account';
+import { Account, AccountDomains, AccountOption, AccountUpdate, NewAccount } from '../../../core/models/account';
 import { apiErrorMessage } from '../../../core/models/api-response';
 import { AccountsService } from '../../../core/services/accounts';
 
@@ -21,15 +21,16 @@ const defaultDreGroups: Record<string, string> = {
   styleUrl: './new-account-modal.scss',
   templateUrl: './new-account-modal.html',
 })
-export class NewAccountModal {
+export class NewAccountModal implements OnInit {
   private readonly service = inject(AccountsService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly account = input<Account | null>(null);
   readonly domains = input<AccountDomains | null>(null);
   readonly domainsError = input('');
-  @Output() closed = new EventEmitter<void>();
-  @Output() created = new EventEmitter<Account>();
-  @Output() reloadDomains = new EventEmitter<void>();
+  readonly closed = output<void>();
+  readonly saved = output<Account>();
+  readonly reloadDomains = output<void>();
 
   accountCode = '';
   accountName = '';
@@ -38,9 +39,28 @@ export class NewAccountModal {
   selectedNature = '';
   selectedDreGroup = '';
   selectedSystemFunction = '';
+  accountActive = true;
 
   readonly saving = signal(false);
   readonly error = signal('');
+
+  ngOnInit(): void {
+    const account = this.account();
+    if (!account) return;
+
+    this.accountCode = account.codigo;
+    this.accountName = account.nome;
+    this.selectedAccountType = account.tipo;
+    this.selectedAccountSubtype = account.subtipo ?? '';
+    this.selectedNature = account.natureza;
+    this.selectedDreGroup = account.grupoDre ?? '';
+    this.selectedSystemFunction = account.funcaoSistema ?? '';
+    this.accountActive = account.ativa;
+  }
+
+  get structureLocked(): boolean {
+    return this.account()?.possuiMovimento ?? false;
+  }
 
   get requiresSubtype(): boolean {
     return this.selectedAccountType === 'ATIVO' || this.selectedAccountType === 'PASSIVO';
@@ -65,7 +85,9 @@ export class NewAccountModal {
     this.selectedAccountType = type;
     this.selectedAccountSubtype = '';
     this.selectedDreGroup = defaultDreGroups[type] ?? '';
-    this.selectedNature = '';
+    this.selectedNature = this.account()
+      ? (type === 'ATIVO' || type === 'DESPESA' ? 'DEVEDORA' : 'CREDORA')
+      : '';
   }
 
   save(form: NgForm): void {
@@ -76,8 +98,9 @@ export class NewAccountModal {
     this.error.set('');
     const codigo = this.accountCode.trim();
     const nome = this.accountName.trim();
+    const original = this.account();
 
-    if (!/^\d+(\.\d+)*$/.test(codigo)) {
+    if (!this.structureLocked && !/^\d+(\.\d+)*$/.test(codigo)) {
       this.error.set('Informe um número de conta válido, como 1.0.6.');
       return;
     }
@@ -88,7 +111,28 @@ export class NewAccountModal {
       return;
     }
 
-    const account: NewAccount = {
+    const request = original
+      ? this.service.update(original.id, this.changes(original, codigo, nome))
+      : this.service.create(this.newAccount(codigo, nome));
+
+    this.saving.set(true);
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false)),
+      )
+      .subscribe({
+        next: (saved) => this.saved.emit(saved),
+        error: (failure: unknown) =>
+          this.error.set(apiErrorMessage(
+            failure,
+            original ? 'Não foi possível atualizar a conta.' : 'Não foi possível criar a conta.',
+          )),
+      });
+  }
+
+  private newAccount(codigo: string, nome: string): NewAccount {
+    return {
       codigo,
       nome,
       tipo: this.selectedAccountType,
@@ -97,18 +141,23 @@ export class NewAccountModal {
       grupoDre: this.selectedDreGroup || undefined,
       funcaoSistema: this.selectedSystemFunction || undefined,
     };
+  }
 
-    this.saving.set(true);
-    this.service
-      .create(account)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.saving.set(false)),
-      )
-      .subscribe({
-        next: (created) => this.created.emit(created),
-        error: (failure: unknown) =>
-          this.error.set(apiErrorMessage(failure, 'Não foi possível criar a conta.')),
+  private changes(original: Account, codigo: string, nome: string): AccountUpdate {
+    const fields: AccountUpdate = { nome, ativa: this.accountActive };
+    if (!original.possuiMovimento) {
+      Object.assign(fields, {
+        codigo,
+        tipo: this.selectedAccountType,
+        subtipo: this.requiresSubtype ? this.selectedAccountSubtype : null,
+        natureza: this.selectedNature,
+        grupoDre: this.requiresDreGroup ? this.selectedDreGroup || null : null,
+        funcaoSistema: this.selectedSystemFunction || null,
       });
+    }
+    const keys = Object.keys(fields) as (keyof AccountUpdate)[];
+    return Object.fromEntries(
+      keys.filter((key) => fields[key] !== original[key]).map((key) => [key, fields[key]]),
+    );
   }
 }

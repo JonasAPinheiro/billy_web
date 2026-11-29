@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 import { apiConfiguration } from '../configuration/api-configuration';
-import { Account, AccountDomains, AccountPage, NewAccount } from '../models/account';
+import {
+  Account,
+  AccountDomains,
+  AccountPage,
+  AccountUpdate,
+  NewAccount,
+  StandardPlanImportResult,
+} from '../models/account';
 import { ApiResponse, responseData } from '../models/api-response';
 import { AuthenticatedRequest } from './authenticated-request';
 
@@ -54,6 +61,26 @@ export class AccountsService {
         this.http.post<ApiResponse<Account>>(this.accountsUrl, account, {
           headers,
         }),
+      )
+      .pipe(map(responseData));
+  }
+
+  importStandardPlan(): Observable<StandardPlanImportResult> {
+    return this.authenticated
+      .send((headers) =>
+        this.http.post<ApiResponse<StandardPlanImportResult>>(
+          `${this.accountsUrl}/importar-padrao`,
+          null,
+          { headers },
+        ),
+      )
+      .pipe(map(responseData));
+  }
+
+  update(accountId: string, changes: AccountUpdate): Observable<Account> {
+    return this.authenticated
+      .send((headers) =>
+        this.http.patch<ApiResponse<Account>>(`${this.accountsUrl}/${accountId}`, changes, { headers }),
       )
       .pipe(map(responseData));
   }

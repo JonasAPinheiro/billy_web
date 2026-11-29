@@ -21,10 +21,17 @@ export interface Account {
   possuiMovimento: boolean;
 }
 
+export type AccountUpdate = Partial<Omit<Account, 'id' | 'possuiMovimento'>>;
+
 export interface AccountPage {
   accounts: Account[];
   page: number;
   totalPages: number;
+}
+
+export interface StandardPlanImportResult {
+  criadas: number;
+  jaExistentes: number;
 }
 
 export interface AccountOption {

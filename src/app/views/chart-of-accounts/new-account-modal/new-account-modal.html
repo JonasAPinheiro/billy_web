@@ -2,18 +2,19 @@
     <section class="account-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="new-account-title" (click)="$event.stopPropagation()" (keydown.escape)="close()">
         <div class="card-body account-modal-body">
             <div class="modal-header-content">
-                <h2 id="new-account-title" class="h4 mb-0">Nova conta contábil</h2>
+                <h2 id="new-account-title" class="h4 mb-0">{{ account() ? 'Editar conta contábil' : 'Nova conta contábil' }}</h2>
                 <button type="button" class="modal-close" aria-label="Fechar modal" [disabled]="saving()" (click)="close()">
                     <i class="bi bi-x-lg" aria-hidden="true"></i>
                 </button>
             </div>
 
-            @if (domains(); as options) {
+            @let options = domains();
+            @if (options || structureLocked) {
                 <form class="account-form" #accountForm="ngForm" (ngSubmit)="save(accountForm)" novalidate>
                     <fieldset class="form-grid" [disabled]="saving()">
                         <div>
                             <label for="account-number" class="form-label">Número da conta</label>
-                            <input id="account-number" name="accountNumber" type="text" class="form-control" inputmode="decimal" [(ngModel)]="accountCode" maxlength="30" placeholder="Ex.: 1.0.6" required>
+                            <input id="account-number" name="accountNumber" type="text" class="form-control" inputmode="decimal" [(ngModel)]="accountCode" [readOnly]="structureLocked" maxlength="30" placeholder="Ex.: 1.0.6" required>
                         </div>
 
                         <div>
@@ -21,57 +22,73 @@
                             <input id="account-name" name="accountName" type="text" class="form-control" [(ngModel)]="accountName" maxlength="150" placeholder="Ex.: Caixa" required>
                         </div>
 
-                        <div>
-                            <label for="account-type" class="form-label">Tipo de conta</label>
-                            <select id="account-type" name="accountType" class="form-select" [ngModel]="selectedAccountType" (ngModelChange)="onAccountTypeChange($event)" required>
-                                @for (type of options.tiposConta; track type.codigo) {
-                                    <option [value]="type.codigo">{{ type.rotulo }}</option>
-                                }
-                            </select>
-                        </div>
-
-                        @if (requiresSubtype) {
+                        @if (structureLocked) {
+                            <p class="full-width small text-body-secondary mb-0">Esta conta tem lançamentos. O nome e a situação estão disponíveis para edição.</p>
+                        } @else if (options) {
                             <div>
-                                <label for="account-subtype" class="form-label">Subtipo de conta</label>
-                                <select id="account-subtype" name="accountSubtype" class="form-select" [(ngModel)]="selectedAccountSubtype" required>
-                                    <option value="" disabled>Selecione um subtipo</option>
-                                    @for (subtype of availableSubtypes; track subtype.codigo) {
-                                        <option [value]="subtype.codigo">{{ subtype.rotulo }}</option>
+                                <label for="account-type" class="form-label">Tipo de conta</label>
+                                <select id="account-type" name="accountType" class="form-select" [ngModel]="selectedAccountType" (ngModelChange)="onAccountTypeChange($event)" required>
+                                    @for (type of options.tiposConta; track type.codigo) {
+                                        <option [value]="type.codigo">{{ type.rotulo }}</option>
+                                    }
+                                </select>
+                            </div>
+
+                            @if (requiresSubtype) {
+                                <div>
+                                    <label for="account-subtype" class="form-label">Subtipo de conta</label>
+                                    <select id="account-subtype" name="accountSubtype" class="form-select" [(ngModel)]="selectedAccountSubtype" required>
+                                        <option value="" disabled>Selecione um subtipo</option>
+                                        @for (subtype of availableSubtypes; track subtype.codigo) {
+                                            <option [value]="subtype.codigo">{{ subtype.rotulo }}</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+
+                            @if (requiresDreGroup) {
+                                <div>
+                                    <label for="account-dre-group" class="form-label">Grupo da DRE</label>
+                                    <select id="account-dre-group" name="dreGroup" class="form-select" [(ngModel)]="selectedDreGroup" [required]="!account()">
+                                        @if (account()) {
+                                            <option value="">Sem grupo</option>
+                                        }
+                                        @for (group of options.gruposDre; track group.codigo) {
+                                            <option [value]="group.codigo">{{ group.rotulo }}</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+
+                            <div>
+                                <label for="account-nature" class="form-label">Natureza</label>
+                                <select id="account-nature" name="nature" class="form-select" [(ngModel)]="selectedNature" [required]="!!account()">
+                                    @if (!account()) {
+                                        <option value="">Automática pelo tipo</option>
+                                    }
+                                    @for (nature of options.naturezas; track nature.codigo) {
+                                        <option [value]="nature.codigo">{{ nature.rotulo }}</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="account-system-function" class="form-label">Função no sistema</label>
+                                <select id="account-system-function" name="systemFunction" class="form-select" [(ngModel)]="selectedSystemFunction">
+                                    <option value="">Nenhuma</option>
+                                    @for (systemFunction of options.funcoesSistema; track systemFunction.codigo) {
+                                        <option [value]="systemFunction.codigo">{{ systemFunction.rotulo }}</option>
                                     }
                                 </select>
                             </div>
                         }
 
-                        @if (requiresDreGroup) {
-                            <div>
-                                <label for="account-dre-group" class="form-label">Grupo da DRE</label>
-                                <select id="account-dre-group" name="dreGroup" class="form-select" [(ngModel)]="selectedDreGroup" required>
-                                    @for (group of options.gruposDre; track group.codigo) {
-                                        <option [value]="group.codigo">{{ group.rotulo }}</option>
-                                    }
-                                </select>
+                        @if (account()) {
+                            <div class="form-check full-width">
+                                <input id="account-active" name="active" type="checkbox" class="form-check-input" [(ngModel)]="accountActive">
+                                <label for="account-active" class="form-check-label">Conta ativa</label>
                             </div>
                         }
-
-                        <div>
-                            <label for="account-nature" class="form-label">Natureza</label>
-                            <select id="account-nature" name="nature" class="form-select" [(ngModel)]="selectedNature">
-                                <option value="">Automática pelo tipo</option>
-                                @for (nature of options.naturezas; track nature.codigo) {
-                                    <option [value]="nature.codigo">{{ nature.rotulo }}</option>
-                                }
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="account-system-function" class="form-label">Função no sistema</label>
-                            <select id="account-system-function" name="systemFunction" class="form-select" [(ngModel)]="selectedSystemFunction">
-                                <option value="">Nenhuma</option>
-                                @for (systemFunction of options.funcoesSistema; track systemFunction.codigo) {
-                                    <option [value]="systemFunction.codigo">{{ systemFunction.rotulo }}</option>
-                                }
-                            </select>
-                        </div>
                     </fieldset>
 
                     @if (error()) {
@@ -81,7 +98,7 @@
                     <div class="modal-actions">
                         <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="close()">Cancelar</button>
                         <button type="submit" class="btn btn-primary save-account-button" [disabled]="saving()">
-                            {{ saving() ? 'Salvando...' : 'Salvar conta' }}
+                            {{ saving() ? 'Salvando...' : account() ? 'Salvar alterações' : 'Salvar conta' }}
                         </button>
                     </div>
                 </form>

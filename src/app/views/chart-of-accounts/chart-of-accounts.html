@@ -3,15 +3,26 @@
         <h1 class="h3 mb-2">Plano de contas</h1>
         <p class="mb-0">Organize as categorias financeiras utilizadas nos seus lançamentos.</p>
     </div>
-    <button type="button" class="btn btn-primary new-account-button" (click)="openNewAccountModal()">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        Nova conta
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary import-plan-button" [disabled]="actionsBlocked" (click)="importStandardPlan()">
+            @if (importing()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                Importando plano…
+            } @else {
+                <i class="bi bi-download me-1" aria-hidden="true"></i>
+                Importar plano padrão
+            }
+        </button>
+        <button type="button" class="btn btn-primary new-account-button" [disabled]="actionsBlocked" (click)="openAccountEditor()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nova conta
+        </button>
+    </div>
 </div>
 
 <div class="account-list">
-    @if (createdAccount(); as account) {
-        <p class="text-success mb-3" role="status">Conta {{ account.codigo }} · {{ account.nome }} criada com sucesso.</p>
+    @if (feedback(); as notice) {
+        <p class="mb-3" [class.text-success]="notice.type === 'success'" [class.text-danger]="notice.type === 'error'" [attr.role]="notice.type === 'success' ? 'status' : 'alert'">{{ notice.message }}</p>
     }
 
     @if (listError()) {
@@ -20,26 +31,34 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadAccounts()">Tentar novamente</button>
         </div>
     } @else {
-        <app-account-table [accounts]="accounts()?.accounts ?? []" [domains]="domains()" [loading]="listLoading()"></app-account-table>
+        <app-account-table
+            [accounts]="accounts()?.accounts ?? []"
+            [domains]="domains()"
+            [loading]="listLoading()"
+            [actionsDisabled]="actionsBlocked"
+            (editRequested)="openAccountEditor($event)"
+            (deactivationRequested)="deactivateAccount($event)"
+        ></app-account-table>
 
         @if (accounts(); as page) {
             @if (page.totalPages > 1) {
                 <nav class="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3" aria-label="Paginação do plano de contas">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || page.page <= 1" (click)="loadAccounts(page.page - 1)">Anterior</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || actionsBlocked || page.page <= 1" (click)="loadAccounts(page.page - 1)">Anterior</button>
                     <span class="small">Página {{ page.page }} de {{ page.totalPages }}</span>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || page.page >= page.totalPages" (click)="loadAccounts(page.page + 1)">Próxima</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="listLoading() || actionsBlocked || page.page >= page.totalPages" (click)="loadAccounts(page.page + 1)">Próxima</button>
                 </nav>
             }
         }
     }
 </div>
 
-@if (isNewAccountModalOpen) {
+@if (editor(); as selection) {
     <app-new-account-modal
+        [account]="selection.account"
         [domains]="domains()"
         [domainsError]="domainsError()"
         (reloadDomains)="loadDomains()"
-        (closed)="closeNewAccountModal()"
-        (created)="onAccountCreated($event)"
+        (closed)="editor.set(null)"
+        (saved)="onAccountSaved($event)"
     ></app-new-account-modal>
 }

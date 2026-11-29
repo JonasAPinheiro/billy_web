@@ -9,6 +9,7 @@ import { ChartOfAccounts } from './chart-of-accounts';
 
 const baseUrl = apiConfiguration.baseUrl;
 const accountsUrl = `${baseUrl}/contas`;
+const importUrl = `${accountsUrl}/importar-padrao`;
 const domainsUrl = `${baseUrl}/dominios`;
 const caixa: Account = {
   id: 'caixa',
@@ -169,6 +170,149 @@ describe('Plano de contas', () => {
     expect(element.querySelector('[role="dialog"]')).toBeNull();
     expect(element.querySelector('tbody')?.textContent).toContain('Caixa');
     expect(element.querySelector('[role="status"]')?.textContent).toContain('criada com sucesso');
+  });
+
+  it('imports with the session token and refreshes the displayed accounts with the returned counts', () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    const customAccount = { ...caixa, nome: 'Caixa da loja' };
+    expectPage(1).flush(accountPage([customAccount], 1, 1));
+    fixture.detectChanges();
+
+    const button = element.querySelector<HTMLButtonElement>('.import-plan-button')!;
+    button.click();
+    const request = http.expectOne({ method: 'POST', url: importUrl });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
+    expect(request.request.body).toBeNull();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    button.click();
+    http.expectNone({ method: 'POST', url: importUrl });
+
+    request.flush({ success: true, data: { criadas: 1, jaExistentes: 1 } });
+    expectPage(1).flush(accountPage([customAccount, vendas], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      '1 conta criada e 1 já cadastrada',
+    );
+    expect(element.querySelector('tbody')?.textContent).toContain('Caixa da loja');
+    expect(element.querySelector('tbody')?.textContent).toContain('Vendas');
+    expect(button.disabled).toBe(false);
+  });
+
+  it('shows import errors and lets the user retry without replacing the current list', () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    expectPage(1).flush(accountPage([caixa], 1, 1));
+    fixture.detectChanges();
+
+    const button = element.querySelector<HTMLButtonElement>('.import-plan-button')!;
+    button.click();
+    http.expectOne({ method: 'POST', url: importUrl }).flush(
+      { success: false, error: { code: 'IMPORTACAO_FALHOU', message: 'Falha ao importar.' } },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    );
+    fixture.detectChanges();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Falha ao importar.');
+    expect(element.querySelector('tbody')?.textContent).toContain('Caixa');
+    expect(button.disabled).toBe(false);
+    http.expectNone((request) => request.method === 'GET' && request.url === accountsUrl);
+
+    button.click();
+    http.expectOne({ method: 'POST', url: importUrl }).flush({
+      success: true,
+      data: { criadas: 0, jaExistentes: 1 },
+    });
+    expectPage(1).flush(accountPage([caixa], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[role="alert"]')).toBeNull();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('0 contas criadas');
+  });
+
+  it('deactivates an account with entries and edits only its name and active status', async () => {
+    http.expectOne(domainsUrl).flush({ success: true, data: domains });
+    const usedAccount = { ...caixa, possuiMovimento: true };
+    expectPage(1).flush(accountPage([usedAccount], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[aria-label="Excluir conta 1.0.1"]')).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Desativar conta 1.0.1"]')!.click();
+    const deactivate = http.expectOne({ method: 'PATCH', url: `${accountsUrl}/caixa` });
+    expect(deactivate.request.headers.get('Authorization')).toBe('Bearer access-token');
+    expect(deactivate.request.body).toEqual({ ativa: false });
+    const inactiveAccount = { ...usedAccount, ativa: false };
+    deactivate.flush({ success: true, data: inactiveAccount });
+    expectPage(1).flush(accountPage([inactiveAccount], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('tbody')?.textContent).toContain('Inativa');
+    expect(element.querySelector('[aria-label="Desativar conta 1.0.1"]')).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Editar conta 1.0.1"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dialog = element.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain('Editar conta contábil');
+    expect(dialog.querySelector<HTMLInputElement>('#account-number')?.readOnly).toBe(true);
+    expect(dialog.querySelector('#account-type')).toBeNull();
+    const name = dialog.querySelector<HTMLInputElement>('#account-name')!;
+    expect(name.value).toBe('Caixa');
+    name.value = 'Caixa principal';
+    name.dispatchEvent(new Event('input'));
+    dialog.querySelector<HTMLInputElement>('#account-active')!.click();
+    dialog.querySelector('form')!.requestSubmit();
+
+    const update = http.expectOne({ method: 'PATCH', url: `${accountsUrl}/caixa` });
+    expect(update.request.body).toEqual({ nome: 'Caixa principal', ativa: true });
+    const updated = { ...usedAccount, nome: 'Caixa principal' };
+    update.flush({ success: true, data: updated });
+    expectPage(1).flush(accountPage([updated], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('tbody')?.textContent).toContain('Caixa principal');
+    expect(element.querySelector('[aria-label="Desativar conta 1.0.1"]')).toBeTruthy();
+  });
+
+  it('edits the structure of an unused account and clears an optional system function', async () => {
+    const existing = { ...caixa, funcaoSistema: 'ESTOQUES' };
+    http.expectOne(domainsUrl).flush({
+      success: true,
+      data: { ...domains, funcoesSistema: [{ codigo: 'ESTOQUES', rotulo: 'Estoques' }] },
+    });
+    expectPage(1).flush(accountPage([existing], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[aria-label="Excluir conta 1.0.1"]')).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Editar conta 1.0.1"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dialog = element.querySelector('[role="dialog"]')!;
+    const number = dialog.querySelector<HTMLInputElement>('#account-number')!;
+    const systemFunction = dialog.querySelector<HTMLSelectElement>('#account-system-function')!;
+    expect(number.value).toBe('1.0.1');
+    expect(systemFunction.value).toBe('ESTOQUES');
+    number.value = '1.0.2';
+    number.dispatchEvent(new Event('input'));
+    systemFunction.value = '';
+    systemFunction.dispatchEvent(new Event('change'));
+    const form = dialog.querySelector('form')!;
+    form.requestSubmit();
+    const rejected = http.expectOne({ method: 'PATCH', url: `${accountsUrl}/caixa` });
+    expect(rejected.request.body).toEqual({ codigo: '1.0.2', funcaoSistema: null });
+    rejected.flush(
+      { success: false, error: { code: 'CODIGO_DUPLICADO', message: 'Código já cadastrado.' } },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('Código já cadastrado.');
+
+    number.value = '1.0.3';
+    number.dispatchEvent(new Event('input'));
+    form.requestSubmit();
+    const update = http.expectOne({ method: 'PATCH', url: `${accountsUrl}/caixa` });
+    expect(update.request.body).toEqual({ codigo: '1.0.3', funcaoSistema: null });
+    const updated = { ...existing, ...update.request.body };
+    update.flush({ success: true, data: updated });
+    expectPage(1).flush(accountPage([updated], 1, 1));
+    fixture.detectChanges();
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('atualizada com sucesso');
   });
 
   it('retries the list with a renewed token when the access token expires', () => {

@@ -4,8 +4,8 @@
         <p class="text-body-secondary mb-0">Acompanhe os saldos a custo médio e confira os lançamentos contábeis.</p>
     </div>
     <div class="inventory-actions">
-        <button type="button" class="btn btn-outline-primary" (click)="openProduct()">Novo produto</button>
-        <button type="button" class="btn btn-primary" (click)="openMovement()"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nova movimentação</button>
+        <button type="button" class="btn btn-outline-primary" [disabled]="!!deactivatingProduct()" (click)="openProduct()">Novo produto</button>
+        <button type="button" class="btn btn-primary" [disabled]="!!deactivatingProduct()" (click)="openMovement()"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nova movimentação</button>
     </div>
 </header>
 
@@ -126,6 +126,9 @@
             </div>
             <button type="submit" class="btn btn-outline-primary">Filtrar</button>
         </form>
+        @if (productError()) {
+            <p class="text-danger" role="alert">{{ productError() }}</p>
+        }
         @if (productsQuery.loading()) {
             <p role="status">Carregando produtos...</p>
         } @else if (productsQuery.error()) {
@@ -145,10 +148,15 @@
                                 <td class="text-end text-nowrap">{{ product.precoVenda === null ? '—' : money(product.precoVenda) }}</td>
                                 <td>
                                     <div class="inventory-actions">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openProduct(product)" [attr.aria-label]="'Editar ' + product.nome">Editar</button>
-                                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="openKardex(product.id)" [attr.aria-label]="'Ver Kardex de ' + product.nome">Kardex</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            [disabled]="!!deactivatingProduct()" (click)="openProduct(product)"
+                                            [attr.aria-label]="'Editar ' + product.nome">Editar</button>
                                         @if (product.ativo) {
-                                            <button type="button" class="btn btn-sm btn-outline-primary" (click)="openMovement(product.id)" [attr.aria-label]="'Movimentar ' + product.nome">Movimentar</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                [disabled]="!!deactivatingProduct()" (click)="deactivateProduct(product)"
+                                                [attr.aria-label]="'Desativar ' + product.nome">
+                                                {{ deactivatingProduct() === product.id ? 'Desativando…' : 'Desativar' }}
+                                            </button>
                                         }
                                     </div>
                                 </td>
@@ -318,7 +326,7 @@
             <app-product-editor [product]="selected.product" (closed)="modal.set(null)" (saved)="onProductSaved($event)"></app-product-editor>
         }
         @case ('movement') {
-            <app-stock-movement-editor [initialProductId]="selected.productId" (closed)="modal.set(null)" (saved)="onMovementSaved($event)"></app-stock-movement-editor>
+            <app-stock-movement-editor (closed)="modal.set(null)" (saved)="onMovementSaved($event)"></app-stock-movement-editor>
         }
         @case ('reversal') {
             <app-stock-reversal [movement]="selected.movement" (closed)="modal.set(null)" (saved)="onMovementReversed($event)"></app-stock-reversal>

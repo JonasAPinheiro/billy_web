@@ -58,13 +58,19 @@ export class InventoryService {
   }
 
   saveProduct(input: StockProductInput, id?: string): Observable<StockProduct> {
+    if (id) return this.updateProduct(id, input);
+
     return this.authenticated
       .send((headers) =>
-        id
-          ? this.http.patch<ApiResponse<StockProduct>>(`${this.productUrl}/${id}`, input, {
-              headers,
-            })
-          : this.http.post<ApiResponse<StockProduct>>(this.productUrl, input, { headers }),
+        this.http.post<ApiResponse<StockProduct>>(this.productUrl, input, { headers }),
+      )
+      .pipe(map(responseData));
+  }
+
+  updateProduct(id: string, changes: Partial<StockProductInput>): Observable<StockProduct> {
+    return this.authenticated
+      .send((headers) =>
+        this.http.patch<ApiResponse<StockProduct>>(`${this.productUrl}/${id}`, changes, { headers }),
       )
       .pipe(map(responseData));
   }
