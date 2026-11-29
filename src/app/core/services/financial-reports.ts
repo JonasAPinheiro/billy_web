@@ -11,12 +11,12 @@ import {
   TrialBalanceFilters,
   TrialBalanceReport,
 } from '../models/financial-report';
-import { AuthenticatedRequest } from './authenticated-request';
+import { AuthenticatedApi } from './authenticated-api';
 
 @Injectable({ providedIn: 'root' })
 export class FinancialReportsService {
   private readonly http = inject(HttpClient);
-  private readonly authenticated = inject(AuthenticatedRequest);
+  private readonly api = inject(AuthenticatedApi);
   private readonly reportsUrl = `${apiConfiguration.baseUrl}/relatorios`;
 
   trialBalance(filters: TrialBalanceFilters): Observable<TrialBalanceReport> {
@@ -32,8 +32,8 @@ export class FinancialReportsService {
   }
 
   private get<T>(path: string, params: Record<string, string | boolean>): Observable<T> {
-    return this.authenticated
-      .send((headers) =>
+    return this.api
+      .request((headers) =>
         this.http.get<ApiResponse<T>>(`${this.reportsUrl}/${path}`, { headers, params }),
       )
       .pipe(map(responseData));

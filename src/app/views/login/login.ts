@@ -43,7 +43,7 @@ export class Login {
     this.authenticationService
       .authenticate({ email: this.email, senha: this.senha })
       .pipe(
-        switchMap(() => this.router.navigateByUrl('/app/chart-of-accounts')),
+        switchMap(() => this.router.navigateByUrl('/app/dashboard')),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSubmitting.set(false)),
       )

@@ -1,2 +1,195 @@
-<h1 class="h3 mb-2">Visão geral</h1>
-<p class="mb-0">Acompanhe aqui os principais dados da sua empresa.</p>
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Visão geral</h1>
+        <p class="page-text">Como a empresa está indo no exercício escolhido.</p>
+    </div>
+
+    @if (selected(); as fy) {
+        <div class="period" role="group" aria-label="Exercício exibido">
+            <button type="button" class="period-step" (click)="changeFiscalYear(-1)" [disabled]="loading() || selectedIndex() <= 0" aria-label="Exercício anterior">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="period-name">
+                <span>{{ fy.nome }}</span>
+                <small [class.is-closed]="fy.status === 'ENCERRADO'">{{ fy.status === 'ABERTO' ? 'em aberto' : 'encerrado' }}</small>
+            </div>
+            <button type="button" class="period-step" (click)="changeFiscalYear(1)" [disabled]="loading() || selectedIndex() >= fiscalYears().length - 1" aria-label="Próximo exercício">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="period-step" (click)="load()" [disabled]="loading()" aria-label="Atualizar números">
+                <i class="bi bi-arrow-clockwise" [class.is-spinning]="loading()" aria-hidden="true"></i>
+            </button>
+        </div>
+    }
+</header>
+
+@if (error()) {
+    <div class="notice is-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading()" (click)="retry()">Tentar de novo</button>
+    </div>
+} @else if (fiscalYearsLoaded() && !selected()) {
+    <div class="notice">
+        <p>A empresa ainda não tem um exercício contábil. Os números aparecem aqui assim que um exercício for criado.</p>
+    </div>
+} @else if (showEmptyState()) {
+    <app-dashboard-empty-state
+        [fiscalYearName]="selected()?.nome ?? ''"
+        [hasAccounts]="hasAccounts()"
+        [hasOpeningBalance]="!!equity() && !equity()!.isEmpty"
+        (newTransaction)="openNewTransaction()"
+    ></app-dashboard-empty-state>
+} @else {
+    <dl class="figures" aria-live="polite" [class.is-loading]="loading()">
+        <div class="figure figure-revenue">
+            <dt>Receitas</dt>
+            <dd class="figure-value">{{ money(totals().revenue) }}</dd>
+            <dd class="figure-note">Média de {{ money(totals().averageRevenue) }} por mês</dd>
+        </div>
+        <div class="figure figure-expenses">
+            <dt>Despesas</dt>
+            <dd class="figure-value">{{ money(totals().expenses) }}</dd>
+            <dd class="figure-note">Média de {{ money(totals().averageExpenses) }} por mês</dd>
+        </div>
+        <div class="figure figure-result" [class.is-loss]="totals().result < 0">
+            <dt>{{ totals().result < 0 ? 'Prejuízo' : 'Lucro' }}</dt>
+            <dd class="figure-value">{{ money(totals().result) }}</dd>
+            <dd class="figure-note">
+                @if (totals().margin === null) {
+                    Sem receitas no exercício
+                } @else {
+                    {{ percentage(totals().margin) }} do que entrou
+                }
+            </dd>
+        </div>
+        <div class="figure figure-equity">
+            <dt>Patrimônio líquido</dt>
+            <dd class="figure-value" [class.is-negative]="(equity()?.netWorth ?? 0) < 0">{{ money(equity()?.netWorth ?? 0) }}</dd>
+            <dd class="figure-note">
+                @if (baseDate()) { Posição em {{ formatDate(baseDate()) }} } @else { Sem posição no período }
+            </dd>
+        </div>
+    </dl>
+
+    <section class="chart-area" aria-labelledby="monthly-title">
+        <div class="chart-head">
+            <div>
+                <h2 id="monthly-title" class="section-title">Mês a mês</h2>
+                <p class="section-text">Quanto entrou, quanto saiu e o que sobrou em cada mês. Passe o mouse sobre um mês para ver os valores.</p>
+            </div>
+            @if (bestMonth(); as best) {
+                <p class="best-month">
+                    Melhor mês: <strong>{{ best.fullLabel }}</strong>, com {{ money(best.result) }}
+                </p>
+            }
+        </div>
+        <app-monthly-results-chart [months]="months()" [class.is-loading]="loading()"></app-monthly-results-chart>
+    </section>
+
+    <div class="lower">
+        <section class="equity" aria-labelledby="equity-title">
+            <h2 id="equity-title" class="section-title">O que a empresa tem e deve</h2>
+
+            @if (equity(); as eq) {
+                @if (eq.isEmpty) {
+                    <p class="section-text">Ainda não há bens, dívidas ou capital registrados.</p>
+                    <a routerLink="/app/opening-balance" class="btn btn-outline-primary ghost-button">Preencher o balancete inicial</a>
+                } @else {
+                    <p class="section-text">Posição em {{ formatDate(baseDate()) }}. O que a empresa tem (ativo) é sempre igual ao que ela deve (passivo) somado ao que é dos sócios (patrimônio líquido).</p>
+
+                    <div class="ledger" role="img" [attr.aria-label]="'Ativo ' + money(eq.assets) + ', passivo ' + money(eq.liabilities) + ', patrimônio líquido ' + money(eq.netWorth)">
+                        <div class="ledger-row">
+                            <div class="ledger-caption">
+                                <span><i class="swatch is-assets"></i>Ativo</span>
+                                <strong>{{ money(eq.assets) }}</strong>
+                            </div>
+                            <div class="ledger-track">
+                                <span class="is-assets" [style.width.%]="eq.assetsWidth"></span>
+                            </div>
+                        </div>
+                        <div class="ledger-row">
+                            <div class="ledger-caption">
+                                <span><i class="swatch is-liabilities"></i>Passivo <em>{{ money(eq.liabilities) }}</em></span>
+                                <span><i class="swatch is-net-worth"></i>Patrimônio líquido <em [class.is-negative]="eq.netWorth < 0">{{ money(eq.netWorth) }}</em></span>
+                            </div>
+                            <div class="ledger-track">
+                                <span class="is-liabilities" [style.width.%]="eq.liabilitiesWidth"></span>
+                                <span class="is-net-worth" [style.width.%]="eq.netWorthWidth"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <dl class="facts">
+                        <div>
+                            <dt>Liquidez corrente</dt>
+                            @if (eq.liquidity !== null) {
+                                <dd>
+                                    <strong [class.is-negative]="eq.liquidity < 1">{{ ratio(eq.liquidity) }}</strong>
+                                    <span>Para cada R$ 1,00 de dívida que vence em até um ano, a empresa tem R$ {{ ratio(eq.liquidity) }} disponíveis no mesmo prazo.
+                                        {{ eq.liquidity >= 1 ? 'As contas de curto prazo estão cobertas.' : 'Falta dinheiro para cobrir as dívidas de curto prazo.' }}</span>
+                                </dd>
+                            } @else {
+                                <dd><strong>—</strong><span>Não há dívidas de curto prazo registradas.</span></dd>
+                            }
+                        </div>
+                        <div>
+                            <dt>Endividamento</dt>
+                            <dd>
+                                <strong>{{ percentage(eq.debtRatio) }}</strong>
+                                <span>do que a empresa tem foi pago com dinheiro de terceiros.</span>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if (eq.composition.length) {
+                        <h3 class="minor-title">Onde está o ativo</h3>
+                        <ul class="bars">
+                            @for (item of eq.composition; track item.label) {
+                                <li>
+                                    <div class="bar-caption">
+                                        <span>{{ item.label }}</span>
+                                        <span class="bar-value">{{ money(item.value) }} <em>({{ percentage(item.share) }})</em></span>
+                                    </div>
+                                    <div class="bar-track"><span class="is-assets" [style.width.%]="item.share * 100"></span></div>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (!eq.balanced) {
+                        <p class="warning">
+                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                            O ativo não bate com passivo mais patrimônio líquido. Confira o balancete inicial.
+                        </p>
+                    }
+                }
+            } @else {
+                <p class="section-text">Carregando a posição patrimonial…</p>
+            }
+        </section>
+
+        <section class="spending" aria-labelledby="expenses-title">
+            <h2 id="expenses-title" class="section-title">Onde o dinheiro foi gasto</h2>
+
+            @if (topExpenses().length) {
+                <p class="section-text">As contas que mais consumiram dinheiro neste exercício.</p>
+                <ol class="ranking">
+                    @for (item of topExpenses(); track item.label; let index = $index) {
+                        <li>
+                            <span class="rank" aria-hidden="true">{{ item.label === 'Outras despesas' ? '' : index + 1 }}</span>
+                            <div class="rank-body">
+                                <div class="bar-caption">
+                                    <span class="rank-name">{{ item.label }}</span>
+                                    <span class="bar-value">{{ money(item.value) }} <em>({{ percentage(item.share) }})</em></span>
+                                </div>
+                                <div class="bar-track"><span class="is-expenses" [style.width.%]="item.width"></span></div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            } @else {
+                <p class="section-text">{{ loading() ? 'Carregando as despesas…' : 'Nenhuma despesa lançada neste exercício.' }}</p>
+            }
+        </section>
+    </div>
+}

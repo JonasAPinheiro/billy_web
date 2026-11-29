@@ -1,0 +1,200 @@
+@use '../../../../styles/variables' as *;
+
+$receita: #3F8EBF;
+$despesa: #E8875B;
+$negativo: #c2413c;
+
+:host {
+    display: block;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    margin-bottom: .75rem;
+    font-size: .85rem;
+}
+
+.chart-legend span,
+.chart-tooltip span {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.legend-swatch {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: .2rem;
+}
+
+.legend-swatch.is-revenue {
+    background: $receita;
+}
+
+.legend-swatch.is-expenses {
+    background: $despesa;
+}
+
+.legend-line {
+    display: inline-block;
+    width: 1rem;
+    height: 2px;
+    background: $cor-texto;
+    border-radius: 2px;
+}
+
+.chart-plot {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+svg {
+    display: block;
+    overflow: visible;
+}
+
+.grid-line {
+    stroke: rgba($azul-escuro, .12);
+    stroke-width: 1;
+}
+
+.grid-line.is-zero {
+    stroke: rgba($cor-texto, .35);
+}
+
+.axis-label {
+    fill: #6b7c88;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.axis-label.is-muted {
+    fill: #b8c2c9;
+}
+
+.hover-band {
+    fill: rgba($azul-claro, .1);
+}
+
+.bar {
+    transition: opacity .2s ease;
+}
+
+.bar.is-revenue {
+    fill: $receita;
+}
+
+.bar.is-expenses {
+    fill: $despesa;
+}
+
+.result-line {
+    fill: none;
+    stroke: $cor-texto;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.result-marker {
+    fill: $cor-texto;
+    stroke: white;
+    stroke-width: 2;
+    transition: r .15s ease;
+}
+
+.hit-area {
+    fill: transparent;
+    cursor: pointer;
+}
+
+.chart-tooltip {
+    position: absolute;
+    top: .5rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 13rem;
+    padding: .75rem .9rem;
+    font-size: .82rem;
+    pointer-events: none;
+    background: rgba(white, .97);
+    border: 1px solid rgba($azul-escuro, .18);
+    border-radius: .75rem;
+    box-shadow: 0 .75rem 2rem rgba($cor-texto, .12);
+    transform: translateX(1rem);
+}
+
+.chart-tooltip.is-flipped {
+    transform: translateX(calc(-100% - 1rem));
+}
+
+.chart-tooltip strong {
+    margin-bottom: .15rem;
+    font-size: .85rem;
+}
+
+.chart-tooltip b {
+    margin-left: auto;
+    padding-left: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tooltip-result {
+    margin-top: .2rem;
+    padding-top: .4rem;
+    border-top: 1px solid rgba($azul-escuro, .12);
+}
+
+.is-negative {
+    color: $negativo;
+}
+
+.chart-empty {
+    position: absolute;
+    inset: 0 0 2rem 4.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    color: #6b7c88;
+    font-size: .9rem;
+    text-align: center;
+}
+
+.chart-empty i {
+    color: rgba($azul-escuro, .45);
+    font-size: 1.75rem;
+}
+
+.table-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .5rem;
+    padding-left: 0;
+    color: $azul-escuro;
+    text-decoration: none;
+}
+
+.chart-table {
+    margin-top: .5rem;
+}
+
+.chart-table .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-table th {
+    color: $azul-escuro;
+    font-weight: 700;
+}

@@ -1,0 +1,84 @@
+<div class="chart-legend" aria-hidden="true">
+    <span><i class="legend-swatch is-revenue"></i>Receitas</span>
+    <span><i class="legend-swatch is-expenses"></i>Despesas</span>
+    <span><i class="legend-line"></i>Resultado</span>
+</div>
+
+<div #plot class="chart-plot" (mouseleave)="hovered.set(null)">
+    <svg [attr.width]="width()" [attr.height]="height" [attr.viewBox]="'0 0 ' + width() + ' ' + height" role="img"
+        aria-label="Gráfico de receitas, despesas e resultado por mês">
+        @for (tick of ticks(); track tick.value) {
+            <line class="grid-line" [class.is-zero]="tick.value === 0" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+            <text class="axis-label" [attr.x]="margin.left - 10" [attr.y]="tick.y" text-anchor="end" dominant-baseline="middle">{{ tick.label }}</text>
+        }
+
+        @for (column of columns(); track column.month.label; let index = $index) {
+            @if (hovered() === index && column.month.available) {
+                <rect class="hover-band" [attr.x]="column.bandX + 2" [attr.y]="margin.top" [attr.width]="column.bandWidth - 4" [attr.height]="height - margin.top - margin.bottom" rx="8"></rect>
+            }
+            @if (column.revenuePath) {
+                <path class="bar is-revenue" [attr.d]="column.revenuePath"></path>
+            }
+            @if (column.expensesPath) {
+                <path class="bar is-expenses" [attr.d]="column.expensesPath"></path>
+            }
+            <text class="axis-label" [class.is-muted]="!column.month.available" [attr.x]="column.center" [attr.y]="height - 12" text-anchor="middle">{{ column.month.label }}</text>
+        }
+
+        @if (resultLine()) {
+            <path class="result-line" [attr.d]="resultLine()"></path>
+            @for (column of columns(); track column.month.label; let index = $index) {
+                @if (column.month.available) {
+                    <circle class="result-marker" [class.is-active]="hovered() === index" [attr.cx]="column.center" [attr.cy]="column.resultY" [attr.r]="hovered() === index ? 5.5 : 4"></circle>
+                }
+            }
+        }
+
+        @for (column of columns(); track column.month.label; let index = $index) {
+            <rect class="hit-area" [attr.x]="column.bandX" [attr.y]="0" [attr.width]="column.bandWidth" [attr.height]="height" (mouseenter)="hovered.set(index)"></rect>
+        }
+    </svg>
+
+    @if (tooltip(); as tip) {
+        <div class="chart-tooltip" [class.is-flipped]="tip.flip" [style.left.px]="tip.left" role="status">
+            <strong>{{ tip.column.month.fullLabel }}</strong>
+            <span><i class="legend-swatch is-revenue"></i>Receitas <b>{{ money(tip.column.month.revenue) }}</b></span>
+            <span><i class="legend-swatch is-expenses"></i>Despesas <b>{{ money(tip.column.month.expenses) }}</b></span>
+            <span class="tooltip-result"><i class="legend-line"></i>Resultado
+                <b [class.is-negative]="tip.column.month.result < 0">{{ money(tip.column.month.result) }}</b>
+            </span>
+        </div>
+    }
+
+    @if (!hasData()) {
+        <div class="chart-empty">
+            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+            <span>Ainda não há receitas ou despesas lançadas neste exercício.</span>
+        </div>
+    }
+</div>
+
+<button type="button" class="btn btn-sm btn-link table-toggle" (click)="toggleTable()" [attr.aria-expanded]="showTable()">
+    <i class="bi" [class.bi-table]="!showTable()" [class.bi-x-lg]="showTable()" aria-hidden="true"></i>
+    {{ showTable() ? 'Ocultar tabela' : 'Ver dados em tabela' }}
+</button>
+
+@if (showTable()) {
+    <div class="table-responsive chart-table">
+        <table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th><th scope="col">Resultado</th></tr></thead>
+            <tbody>
+                @for (month of months(); track month.label) {
+                    @if (month.available) {
+                        <tr>
+                            <td>{{ month.fullLabel }}</td>
+                            <td>{{ money(month.revenue) }}</td>
+                            <td>{{ money(month.expenses) }}</td>
+                            <td [class.is-negative]="month.result < 0">{{ money(month.result) }}</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

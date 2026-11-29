@@ -72,6 +72,27 @@ export class TransactionsService {
     return this.book<LedgerReport>('livro-razao', period, page, 10, accountId);
   }
 
+  /**
+   * Indica se o período tem algum lançamento além do balancete inicial
+   * (que é gravado como um lançamento de origem BALANCETE_INICIAL).
+   */
+  hasEntries(dataInicio: string, dataFim: string): Observable<boolean> {
+    return this.api
+      .request((headers) =>
+        this.http.get<ApiResponse<AccountingTransaction[]>>(this.transactionsUrl, {
+          headers,
+          params: { dataInicio, dataFim, page: 1, pageSize: 2 },
+        }),
+      )
+      .pipe(
+        map((response) => {
+          const entries = responseData(response);
+          const total = response.meta?.pagination?.totalItems ?? entries.length;
+          return total > 1 || entries.some((entry) => entry.origem !== 'BALANCETE_INICIAL');
+        }),
+      );
+  }
+
   private book<T>(
     book: 'livro-diario' | 'livro-razao',
     period: BookPeriod,

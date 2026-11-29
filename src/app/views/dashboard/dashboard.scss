@@ -1,0 +1,490 @@
+@use '../../../styles/variables' as *;
+
+// Tokens da página
+$tinta: $cor-texto;          // #083551 — textos e números
+$azul: $azul-escuro;         // #3F8EBF — receitas, ações
+$ceu: $azul-claro;           // #52BDFF — foco
+$nevoa: #F3F8FB;             // áreas rebaixadas
+$apagado: #5d7282;           // texto secundário (contraste AA sobre branco e névoa)
+$despesa: #E8875B;
+$patrimonio: #8B6FC9;
+$negativo: #c2413c;
+
+:host {
+    display: block;
+    max-width: 72rem;
+}
+
+// Cabeçalho
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.period {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.period-name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 9rem;
+    padding: 0 .5rem;
+    line-height: 1.2;
+
+    span {
+        font-family: $titulo-font;
+        font-weight: 800;
+    }
+
+    small {
+        color: #1f8a5b;
+        font-size: .8rem;
+    }
+
+    small.is-closed {
+        color: $apagado;
+    }
+}
+
+.period-step {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: $azul;
+    background: transparent;
+    border: 0;
+    border-radius: .6rem;
+    place-items: center;
+}
+
+.period-step:hover:not(:disabled) {
+    background: $nevoa;
+}
+
+.period-step:focus-visible {
+    outline: 2px solid $ceu;
+    outline-offset: 2px;
+}
+
+.period-step:disabled {
+    opacity: .35;
+}
+
+.is-spinning {
+    display: inline-block;
+    animation: spin .9s linear infinite;
+}
+
+.notice {
+    max-width: 40rem;
+    margin-top: 3rem;
+    font-size: 1.1rem;
+
+    p {
+        margin-bottom: 1rem;
+    }
+}
+
+.notice.is-error p {
+    color: $negativo;
+}
+
+.page-text {
+    margin: .35rem 0 0;
+    color: $apagado;
+}
+
+.is-loading {
+    opacity: .45;
+}
+
+// Faixa de indicadores: quatro colunas iguais numa única peça
+.figures {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 2.5rem 0 0;
+    border: 1px solid rgba($azul-escuro, .16);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    transition: opacity .3s ease;
+}
+
+.figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.5rem 1.5rem 1.4rem;
+
+    & + & {
+        border-left: 1px solid rgba($azul-escuro, .16);
+    }
+
+    // Traço curto com a cor da série no gráfico: liga o número à legenda
+    dt::before {
+        display: block;
+        width: 1.5rem;
+        height: 3px;
+        margin-bottom: .9rem;
+        content: '';
+        background: var(--series);
+        border-radius: 2px;
+    }
+
+    dt {
+        color: $apagado;
+        font-size: .95rem;
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.figure-revenue {
+    --series: #{$azul};
+}
+
+.figure-expenses {
+    --series: #{$despesa};
+}
+
+.figure-result {
+    --series: #{$tinta};
+    background: $nevoa;
+}
+
+.figure-equity {
+    --series: #{$patrimonio};
+}
+
+.figure-value {
+    margin-top: .35rem !important;
+    overflow: hidden;
+    font-family: $titulo-font;
+    // Tamanho acompanha a largura da faixa, para valores de seis dígitos caberem inteiros
+    font-size: clamp(1.1rem, 2.15cqi, 1.6rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.figure-note {
+    margin-top: .4rem !important;
+    color: $apagado;
+    font-size: .875rem;
+}
+
+.figure-result.is-loss {
+    --series: #{$negativo};
+
+    dt,
+    .figure-value {
+        color: $negativo;
+    }
+}
+
+
+// Títulos de seção
+.section-title {
+    margin: 0 0 .4rem;
+    font-size: 1.15rem;
+}
+
+.section-text {
+    max-width: 36rem;
+    margin: 0 0 1.5rem;
+    color: $apagado;
+    font-size: .95rem;
+    line-height: 1.55;
+}
+
+.minor-title {
+    margin: 2.25rem 0 1rem;
+    font-size: 1rem;
+}
+
+// Gráfico mensal
+.chart-area {
+    margin-top: 2.5rem;
+    padding: 2rem 2rem 1.5rem;
+    background: $nevoa;
+    border-radius: 1.25rem;
+}
+
+.chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0 2rem;
+}
+
+.best-month {
+    margin: .1rem 0 1.5rem;
+    color: $apagado;
+    font-size: .95rem;
+
+    strong {
+        color: $tinta;
+        font-family: $titulo-font;
+        font-weight: 800;
+    }
+}
+
+// Parte de baixo: duas colunas de pesos diferentes, separadas por espaço
+.lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 4rem;
+    margin-top: 4rem;
+}
+
+// Patrimônio
+.ledger {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.ledger-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1.5rem;
+    margin-bottom: .5rem;
+    font-size: .95rem;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+    }
+
+    strong,
+    em {
+        font-family: $titulo-font;
+        font-style: normal;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.ledger-track {
+    display: flex;
+    gap: 2px;
+    height: 1.75rem;
+    overflow: hidden;
+    background: $nevoa;
+    border-radius: .4rem;
+
+    span {
+        height: 100%;
+        transition: width .6s cubic-bezier(.33, 1, .68, 1);
+    }
+
+    span:last-child {
+        border-radius: 0 .4rem .4rem 0;
+    }
+}
+
+.swatch {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: .2rem;
+}
+
+.is-assets {
+    background: $azul;
+}
+
+.is-liabilities {
+    background: $despesa;
+}
+
+.is-net-worth {
+    background: $patrimonio;
+}
+
+.is-expenses {
+    background: $despesa;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin: 2.5rem 0 0;
+
+    dt {
+        margin-bottom: .35rem;
+        color: $apagado;
+        font-size: .9rem;
+        font-weight: 400;
+    }
+
+    dd {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        margin: 0;
+        font-size: .9rem;
+        line-height: 1.5;
+    }
+
+    strong {
+        font-family: $titulo-font;
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Barras de lista (composição do ativo e despesas)
+.bars,
+.ranking {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bar-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .4rem;
+    font-size: .95rem;
+}
+
+.bar-value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    em {
+        color: $apagado;
+        font-style: normal;
+    }
+}
+
+.bar-track {
+    height: .5rem;
+    overflow: hidden;
+    background: $nevoa;
+    border-radius: .25rem;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: .25rem;
+        transition: width .6s cubic-bezier(.33, 1, .68, 1);
+    }
+}
+
+// Ranking de despesas
+.ranking li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: .75rem;
+}
+
+.rank {
+    color: rgba($tinta, .35);
+    font-family: $titulo-font;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: right;
+}
+
+.ranking li:first-child .rank {
+    color: $despesa;
+}
+
+.rank-name {
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.ranking .bar-caption {
+    align-items: baseline;
+}
+
+.is-negative {
+    color: $negativo;
+}
+
+.warning {
+    display: flex;
+    gap: .5rem;
+    margin: 2rem 0 0;
+    color: $negativo;
+    font-size: .9rem;
+}
+
+.ghost-button {
+    --bs-btn-color: #{$azul};
+    --bs-btn-border-color: #{$azul};
+    --bs-btn-hover-bg: #{$azul};
+    --bs-btn-hover-border-color: #{$azul};
+    --bs-btn-active-bg: #{$azul};
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-spinning {
+        animation: none;
+    }
+
+    .figures,
+    .ledger-track span,
+    .bar-track span {
+        transition: none;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .figure:nth-child(3) {
+        border-left: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+        border-top: 1px solid rgba($azul-escuro, .16);
+    }
+
+    .lower {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3.5rem;
+    }
+}
