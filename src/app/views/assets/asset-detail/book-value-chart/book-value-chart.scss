@@ -4,6 +4,7 @@ $tinta: $cor-texto;
 $apagado: #5d7282;
 
 :host {
+    container-type: inline-size;
     display: block;
 }
 
@@ -44,6 +45,7 @@ $apagado: #5d7282;
 
 svg {
     display: block;
+    max-width: 100%;
     cursor: crosshair;
 }
 
@@ -98,9 +100,10 @@ svg {
     stroke-width: 2;
 }
 
-.tooltip {
+.value-tooltip {
     position: absolute;
     top: .25rem;
+    left: var(--tooltip-x);
     z-index: 2;
     display: flex;
     flex-direction: column;
@@ -137,6 +140,24 @@ svg {
     }
 }
 
-.tooltip.is-flipped {
+.value-tooltip.is-flipped {
     transform: translateX(calc(-100% - 1rem));
+}
+
+@container (max-width: 36rem) {
+    .value-tooltip,
+    .value-tooltip.is-flipped {
+        left: 0;
+        right: 0;
+        width: fit-content;
+        min-width: 0;
+        max-width: 100%;
+        margin-inline: auto;
+        transform: none;
+    }
+
+    .value-tooltip span {
+        flex-wrap: wrap;
+        gap: 0 .5rem;
+    }
 }

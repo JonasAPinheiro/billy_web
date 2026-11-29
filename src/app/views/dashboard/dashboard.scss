@@ -11,8 +11,8 @@ $patrimonio: #8B6FC9;
 $negativo: #c2413c;
 
 :host {
+    container: dashboard / inline-size;
     display: block;
-    max-width: 72rem;
 }
 
 // Cabeçalho
@@ -33,6 +33,8 @@ $negativo: #c2413c;
     display: flex;
     align-items: center;
     gap: .25rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .period-name {
@@ -41,7 +43,9 @@ $negativo: #c2413c;
     align-items: center;
     min-width: 9rem;
     padding: 0 .5rem;
+    overflow-wrap: anywhere;
     line-height: 1.2;
+    text-align: center;
 
     span {
         font-family: $titulo-font;
@@ -60,6 +64,7 @@ $negativo: #c2413c;
 
 .period-step {
     display: grid;
+    flex: 0 0 2.25rem;
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
@@ -174,15 +179,13 @@ $negativo: #c2413c;
 
 .figure-value {
     margin-top: .35rem !important;
-    overflow: hidden;
+    overflow-wrap: anywhere;
     font-family: $titulo-font;
     // Tamanho acompanha a largura da faixa, para valores de seis dígitos caberem inteiros
     font-size: clamp(1.1rem, 2.15cqi, 1.6rem);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .figure-note {
@@ -372,15 +375,17 @@ $negativo: #c2413c;
 
 .bar-caption {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
+    gap: .25rem 1rem;
     margin-bottom: .4rem;
     font-size: .95rem;
+    overflow-wrap: anywhere;
 }
 
 .bar-value {
+    margin-left: auto;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 
     em {
         color: $apagado;
@@ -470,7 +475,7 @@ $negativo: #c2413c;
     }
 }
 
-@media (max-width: 1199.98px) {
+@container dashboard (max-width: 48rem) {
     .figures {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -486,5 +491,50 @@ $negativo: #c2413c;
     .lower {
         grid-template-columns: minmax(0, 1fr);
         gap: 3.5rem;
+    }
+}
+
+@container dashboard (max-width: 36rem) {
+    .period {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .period-name {
+        min-width: 0;
+    }
+
+    .figure,
+    .chart-area {
+        padding: 1rem;
+    }
+
+    .figure-value {
+        font-size: 1.25rem;
+    }
+
+    .lower {
+        gap: 2rem;
+        margin-top: 2.5rem;
+    }
+
+    .facts {
+        gap: 1.25rem;
+    }
+}
+
+@container dashboard (max-width: 23rem) {
+    .figures,
+    .facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .figure + .figure {
+        border-top: 1px solid rgba($azul-escuro, .16);
+        border-left: 0;
+    }
+
+    .ledger-caption span {
+        flex-wrap: wrap;
     }
 }

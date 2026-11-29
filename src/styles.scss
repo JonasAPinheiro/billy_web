@@ -1,3 +1,5 @@
+@use 'modal';
+
 /* You can add global styles to this file, and also import other style files */
 // Cores
 $azul-escuro: #3F8EBF;
@@ -12,6 +14,8 @@ $texto-font: 'Nunito', sans-serif;
 $cor-texto: #083551;
 
 @import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@800&family=Nunito:wght@400&display=swap');
+
+@include modal.modal-styles;
 
 :root {
     --bs-body-color: #{$cor-texto};

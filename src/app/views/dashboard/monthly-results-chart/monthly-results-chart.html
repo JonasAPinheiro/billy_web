@@ -22,7 +22,9 @@
             @if (column.expensesPath) {
                 <path class="bar is-expenses" [attr.d]="column.expensesPath"></path>
             }
-            <text class="axis-label" [class.is-muted]="!column.month.available" [attr.x]="column.center" [attr.y]="height - 12" text-anchor="middle">{{ column.month.label }}</text>
+            @if (index % labelInterval() === 0) {
+                <text class="axis-label" [class.is-muted]="!column.month.available" [attr.x]="column.center" [attr.y]="height - 12" text-anchor="middle">{{ column.month.label }}</text>
+            }
         }
 
         @if (resultLine()) {
@@ -35,12 +37,12 @@
         }
 
         @for (column of columns(); track column.month.label; let index = $index) {
-            <rect class="hit-area" [attr.x]="column.bandX" [attr.y]="0" [attr.width]="column.bandWidth" [attr.height]="height" (mouseenter)="hovered.set(index)"></rect>
+            <rect class="hit-area" [attr.x]="column.bandX" [attr.y]="0" [attr.width]="column.bandWidth" [attr.height]="height" (mouseenter)="hovered.set(index)" (click)="hovered.set(index)"></rect>
         }
     </svg>
 
     @if (tooltip(); as tip) {
-        <div class="chart-tooltip" [class.is-flipped]="tip.flip" [style.left.px]="tip.left" role="status">
+        <div class="chart-tooltip" [class.is-flipped]="tip.flip" [style.--tooltip-x.px]="tip.left" role="status">
             <strong>{{ tip.column.month.fullLabel }}</strong>
             <span><i class="legend-swatch is-revenue"></i>Receitas <b>{{ money(tip.column.month.revenue) }}</b></span>
             <span><i class="legend-swatch is-expenses"></i>Despesas <b>{{ money(tip.column.month.expenses) }}</b></span>
@@ -64,7 +66,7 @@
 </button>
 
 @if (showTable()) {
-    <div class="table-responsive chart-table">
+    <div class="table-responsive chart-table" tabindex="0" role="region" aria-label="Valores por mês">
         <table class="table table-sm align-middle mb-0">
             <thead><tr><th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th><th scope="col">Resultado</th></tr></thead>
             <tbody>

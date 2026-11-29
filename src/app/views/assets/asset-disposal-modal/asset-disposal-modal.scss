@@ -1,7 +1,8 @@
 @use '../../../../styles/variables' as *;
-@use '../../../../styles/modal' as *;
 
-@include modal(34rem);
+.modal-backdrop-billy {
+    --billy-modal-width: 34rem;
+}
 
 fieldset {
     display: flex;
@@ -78,4 +79,11 @@ fieldset {
 
 .outcome.is-loss {
     color: #c2413c;
+}
+
+@media (max-width: 575.98px) {
+    .facts,
+    .grid.two {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

@@ -80,7 +80,7 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadList()">Tentar de novo</button>
         </div>
     } @else {
-        <div class="table-responsive register" [class.is-loading]="loading()">
+        <div class="table-responsive register" [class.is-loading]="loading()" tabindex="0" role="region" aria-label="Lista de bens do ativo">
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>

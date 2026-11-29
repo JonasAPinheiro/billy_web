@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/page' as *;
 
-@include page-base;
+@include page-base($figures-stack-at: 34rem);
 
 .reconcile {
     display: flex;
@@ -28,6 +28,7 @@
 
 .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
     padding: .25rem;
     background: $nevoa;
     border-radius: .75rem;
@@ -56,6 +57,7 @@
 .search {
     position: relative;
     flex: 0 1 20rem;
+    min-width: 0;
 
     i {
         position: absolute;
@@ -178,11 +180,13 @@
 .empty-row {
     padding: 2.5rem 1rem !important;
     color: $apagado;
+    overflow-wrap: anywhere;
     text-align: center;
 }
 
 .pager {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: .75rem;
@@ -240,6 +244,30 @@
     color: $apagado;
     line-height: 1.6;
     text-wrap: pretty;
+}
+
+@container page (max-width: 34rem) {
+    .page-head .btn-billy,
+    .segmented {
+        width: 100%;
+    }
+
+    .segmented button {
+        flex: 1 1 auto;
+        padding-inline: .5rem;
+    }
+
+    .search {
+        flex-basis: 100%;
+    }
+
+    .pager {
+        justify-content: center;
+    }
+
+    .empty {
+        margin-top: 2.5rem;
+    }
 }
 
 @keyframes fill {

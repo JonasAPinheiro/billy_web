@@ -111,6 +111,15 @@ export class MonthlyResultsChart implements AfterViewInit {
 
   readonly baseline = computed(() => this.scaleY()(0));
 
+  private readonly bandWidth = computed(() =>
+    (this.width() - MARGIN.left - MARGIN.right) / Math.max(1, this.months().length),
+  );
+
+  readonly labelInterval = computed(() => {
+    const labelWidth = this.months().some((month) => month.label.length > 3) ? 42 : 26;
+    return Math.ceil(labelWidth / Math.max(1, this.bandWidth()));
+  });
+
   readonly ticks = computed<Tick[]>(() => {
     const { min, max, step } = this.domain();
     const scale = this.scaleY();
@@ -123,9 +132,8 @@ export class MonthlyResultsChart implements AfterViewInit {
 
   readonly columns = computed<Column[]>(() => {
     const months = this.months();
-    const innerWidth = this.width() - MARGIN.left - MARGIN.right;
-    const band = innerWidth / Math.max(1, months.length);
-    const barWidth = Math.max(4, Math.min(18, band * 0.3));
+    const band = this.bandWidth();
+    const barWidth = Math.min(18, band * 0.3);
     const gap = 2;
     const scale = this.scaleY();
     const baseline = this.baseline();

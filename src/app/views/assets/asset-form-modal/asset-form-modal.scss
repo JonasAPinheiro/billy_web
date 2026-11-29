@@ -1,7 +1,8 @@
 @use '../../../../styles/variables' as *;
-@use '../../../../styles/modal' as *;
 
-@include modal(44rem);
+.modal-backdrop-billy {
+    --billy-modal-width: 44rem;
+}
 
 fieldset {
     display: flex;
@@ -121,4 +122,12 @@ fieldset {
     font-size: .9rem;
     background: #F3F8FB;
     border-radius: .75rem;
+}
+
+@media (max-width: 575.98px) {
+    .grid.two,
+    .grid.three,
+    .choice {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

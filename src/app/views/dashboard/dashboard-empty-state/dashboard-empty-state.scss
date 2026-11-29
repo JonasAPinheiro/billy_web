@@ -9,6 +9,7 @@ $despesa: #E8875B;
 $positivo: #1f8a5b;
 
 :host {
+    container-type: inline-size;
     display: block;
 }
 
@@ -316,7 +317,7 @@ $positivo: #1f8a5b;
     }
 }
 
-@media (max-width: 1199.98px) {
+@container (max-width: 48rem) {
     .empty {
         grid-template-columns: minmax(0, 1fr);
         gap: 2.5rem;
@@ -324,5 +325,31 @@ $positivo: #1f8a5b;
 
     .preview {
         max-width: 36rem;
+    }
+}
+
+@container (max-width: 30rem) {
+    .empty {
+        gap: 1.5rem;
+    }
+
+    .empty-title {
+        font-size: 1.5rem;
+    }
+
+    .step {
+        gap: .75rem;
+    }
+
+    .preview {
+        padding: 1rem;
+    }
+
+    .preview-figure {
+        padding: .6rem .45rem;
+    }
+
+    .preview-chart {
+        height: 8rem;
     }
 }

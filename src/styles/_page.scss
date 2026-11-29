@@ -12,10 +12,10 @@ $positivo: #1f8a5b;
 $negativo: #c2413c;
 
 // Cabeçalho da página, botões, avisos e faixa de indicadores
-@mixin page-base {
+@mixin page-base($figures-stack-at: 28rem) {
     :host {
+        container: page / inline-size;
         display: block;
-        max-width: 72rem;
     }
 
     .page-head {
@@ -165,14 +165,12 @@ $negativo: #c2413c;
 
     .figure-value {
         margin-top: .35rem !important;
-        overflow: hidden;
+        overflow-wrap: anywhere;
         font-family: $titulo-font;
         font-size: clamp(1.1rem, 2.6cqi, 1.6rem);
         font-weight: 800;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .figure-note {
@@ -211,6 +209,33 @@ $negativo: #c2413c;
         color: $apagado;
         font-size: .95rem;
         line-height: 1.55;
+    }
+
+    @container page (max-width: 48rem) {
+        .figure {
+            padding: 1rem;
+        }
+    }
+
+    @container page (max-width: #{$figures-stack-at}) {
+        .figures {
+            grid-auto-flow: row;
+        }
+
+        .figure + .figure {
+            border-top: 1px solid $linha;
+            border-left: 0;
+        }
+
+        .figure-value {
+            font-size: 1.35rem;
+        }
+
+        .btn-billy,
+        .btn-quiet {
+            justify-content: center;
+            white-space: normal;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -79,7 +79,7 @@
                 </aside>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Bens na prévia da depreciação">
                 <table class="table align-middle mb-0 data-table">
                     <thead>
                         <tr>
@@ -133,7 +133,7 @@
         @if (!page.periods.length) {
             <p class="section-text">Nenhum mês lançado ainda.</p>
         } @else {
-            <div class="table-responsive">
+            <div class="table-responsive position-relative" tabindex="0" role="region" aria-labelledby="history-title">
                 <table class="table align-middle mb-0 data-table">
                     <thead>
                         <tr>

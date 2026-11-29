@@ -34,7 +34,7 @@
     </svg>
 
     @if (tooltip(); as tip) {
-        <div class="tooltip" [class.is-flipped]="tip.flip" [style.left.px]="tip.point.x" role="status">
+        <div class="value-tooltip" [class.is-flipped]="tip.flip" [style.--tooltip-x.px]="tip.point.x" role="status">
             <strong>{{ tip.point.label }}</strong>
             @if (tip.point.installment; as item) {
                 <span>Depreciação do mês <b>{{ money(item.valor) }}</b></span>

@@ -19,6 +19,7 @@
 
 .detail-head .page-title {
     font-size: 1.75rem;
+    overflow-wrap: anywhere;
 }
 
 .head-actions {
@@ -103,4 +104,37 @@
     margin: 2.5rem 0 0;
     color: $apagado;
     line-height: 1.6;
+}
+
+@container page (28rem < width <= 44rem) {
+    .figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row;
+    }
+
+    .figure:nth-child(3) {
+        border-left: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+        border-top: 1px solid $linha;
+    }
+}
+
+@container page (max-width: 28rem) {
+    .head-actions {
+        width: 100%;
+
+        .btn {
+            flex: 1 1 auto;
+        }
+    }
+
+    .curve {
+        padding: 1rem;
+    }
+
+    .curve-head {
+        row-gap: .5rem;
+    }
 }

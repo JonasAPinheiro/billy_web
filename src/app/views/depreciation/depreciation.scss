@@ -1,9 +1,11 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/page' as *;
-@use '../../../styles/modal' as *;
 
 @include page-base;
-@include modal(32rem, $with-buttons: false);
+
+.modal-backdrop-billy {
+    --billy-modal-width: 32rem;
+}
 
 // Escolha do mês
 .period-bar {
@@ -20,6 +22,10 @@
     font-size: .95rem;
 }
 
+.period-picker {
+    min-width: 0;
+}
+
 .period-controls {
     display: flex;
     align-items: center;
@@ -27,6 +33,7 @@
 
     .form-control {
         width: 13.5rem;
+        min-width: 0;
         min-height: 2.6rem;
         border-color: rgba($azul-escuro, .3);
         border-radius: .6rem;
@@ -40,7 +47,7 @@
 
 .step {
     display: grid;
-    width: 2.4rem;
+    flex: 0 0 2.4rem;
     height: 2.4rem;
     padding: 0;
     color: $azul;
@@ -142,7 +149,7 @@
 }
 
 .entry-account {
-    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .entry-value {
@@ -236,6 +243,7 @@
 
 .pager {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: .75rem;
@@ -243,8 +251,45 @@
     font-size: .9rem;
 }
 
-@media (max-width: 1199.98px) {
+@container page (max-width: 52rem) {
     .preview-top {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container page (max-width: 28rem) {
+    .period-picker,
+    .process-row .btn-billy {
+        width: 100%;
+    }
+
+    .period-controls .form-control {
+        width: auto;
+        flex: 1;
+    }
+
+    .period-name {
+        margin-bottom: 0;
+    }
+
+    .entry,
+    .state {
+        padding: 1rem;
+    }
+
+    .entry-lines li {
+        grid-template-columns: 1rem minmax(0, 1fr);
+        column-gap: .5rem;
+        row-gap: .15rem;
+    }
+
+    .entry-value {
+        grid-column: 2;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .pager {
+        justify-content: center;
     }
 }
