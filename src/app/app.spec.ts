@@ -78,8 +78,8 @@ describe('App', () => {
     const me = await sessionCheck();
     expect(me.request.headers.get('Authorization')).toBe('Bearer access-token');
     me.flush({ success: true, data: profile });
-    await vi.waitFor(() => expect(router.url).toBe('/app/chart-of-accounts'));
-    flushAccounts(harness);
+    await vi.waitFor(() => expect(router.url).toBe('/app/dashboard'));
+    flushDashboard(harness);
   });
 
   it('shows the signup error above the button and uses the tokens from registration', async () => {
@@ -114,8 +114,8 @@ describe('App', () => {
     const me = await sessionCheck();
     expect(me.request.headers.get('Authorization')).toBe('Bearer access-token');
     me.flush({ success: true, data: profile });
-    await vi.waitFor(() => expect(router.url).toBe('/app/chart-of-accounts'));
-    flushAccounts(harness);
+    await vi.waitFor(() => expect(router.url).toBe('/app/dashboard'));
+    flushDashboard(harness);
     expect(sessions.getSession()).toEqual(session);
     http.expectNone(`${authUrl}/login`);
   });
@@ -131,10 +131,15 @@ describe('App', () => {
     (await sessionCheck()).flush({ success: true, data: currentProfile });
     await navigation;
 
-    const settings = harness.routeNativeElement!.querySelector('.settings-grid')!;
-    expect(
-      Array.from(settings.querySelectorAll('dd'), (detail) => detail.textContent?.trim()),
-    ).toEqual(['Maria Souza', email, 'Empresa Atualizada']);
+    // A tela de configurações atualiza o perfil ao abrir
+    harness.detectChanges();
+    (await sessionCheck()).flush({ success: true, data: currentProfile });
+    harness.detectChanges();
+
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('.identity-name')?.textContent?.trim()).toBe('Maria Souza');
+    expect(page.querySelector('.identity-email')?.textContent?.trim()).toBe(email);
+    expect(page.querySelector<HTMLInputElement>('#companyName')?.value).toBe('Empresa Atualizada');
 
     harness.routeNativeElement!.querySelector<HTMLButtonElement>('.logout-link')!.click();
     const logout = http.expectOne({ method: 'POST', url: `${authUrl}/logout` });
@@ -177,15 +182,12 @@ describe('App', () => {
     return vi.waitFor(() => http.expectOne({ method: 'GET', url: `${authUrl}/me` }));
   }
 
-  function flushAccounts(harness: RouterTestingHarness): void {
+  /** Responde à primeira requisição do dashboard (lista de exercícios) com uma empresa sem exercícios. */
+  function flushDashboard(harness: RouterTestingHarness): void {
     harness.detectChanges();
     http
-      .expectOne((request) => request.url === `${apiConfiguration.baseUrl}/contas`)
+      .expectOne((request) => request.url === `${apiConfiguration.baseUrl}/exercicios`)
       .flush({ success: true, data: [] });
-    http.expectOne(`${apiConfiguration.baseUrl}/dominios`).flush({
-      success: true,
-      data: { tiposConta: [], subtiposConta: [], naturezas: [], gruposDre: [], funcoesSistema: [] },
-    });
   }
 });
 

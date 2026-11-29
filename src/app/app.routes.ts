@@ -34,9 +34,9 @@ export const routes: Routes = [
             { path: 'income-statement', component: IncomeStatement },
             { path: 'reports', component: Reports },
             { path: 'settings', component: Settings },
-            { path: '', pathMatch: 'full', redirectTo: 'chart-of-accounts' }
+            { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
         ]
     },
-    { path: '', pathMatch: 'full', redirectTo: 'app/chart-of-accounts' },
-    { path: '**', redirectTo: 'app/chart-of-accounts' }
+    { path: '', pathMatch: 'full', redirectTo: 'app/dashboard' },
+    { path: '**', redirectTo: 'app/dashboard' }
 ];

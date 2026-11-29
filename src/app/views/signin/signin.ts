@@ -63,7 +63,7 @@ export class Signin {
     this.authentication
       .register({ ...this.credentials, nome, nomeEmpresa })
       .pipe(
-        switchMap(() => this.router.navigateByUrl('/app/chart-of-accounts')),
+        switchMap(() => this.router.navigateByUrl('/app/dashboard')),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSubmitting.set(false)),
       )
