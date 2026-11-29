@@ -11,17 +11,27 @@
         display: grid;
         place-items: center;
         padding: 1.5rem;
-        background: rgba($cor-texto, .22);
-        backdrop-filter: blur(.25rem);
+        overflow: hidden;
+        overscroll-behavior: contain;
+
+        &::before {
+            position: absolute;
+            inset: 0;
+            background: rgba($cor-texto, .28);
+            backdrop-filter: blur(.125rem);
+            content: '';
+            pointer-events: none;
+        }
 
         .modal-card {
+            position: relative;
             width: min(100%, var(--billy-modal-width, 36rem));
             max-height: calc(100dvh - 3rem);
             @include scroll-frame;
             background: white;
             border-radius: 1.5rem;
             box-shadow: 0 1.5rem 3rem rgba($cor-texto, .18);
-            animation: modal-enter .25s ease-out;
+            animation: billy-modal-enter .18s ease-out;
         }
 
         // Área que rola dentro do cartão (2.25rem no total com o afastamento da moldura)
@@ -125,10 +135,9 @@
             border-radius: .6rem;
         }
 
-        @keyframes modal-enter {
+        @keyframes billy-modal-enter {
             from {
                 opacity: 0;
-                transform: translateY(.75rem) scale(.98);
             }
         }
 
