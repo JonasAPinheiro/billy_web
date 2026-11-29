@@ -1,0 +1,362 @@
+@use '../../../styles/variables' as *;
+
+$debito: #1f8a5b;
+$credito: #c2413c;
+
+.view-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.fiscal-year-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin-top: 1rem;
+    padding: .35rem .85rem;
+    color: $azul-escuro;
+    font-size: .875rem;
+    font-weight: 700;
+    background: rgba($azul-claro, .14);
+    border: 1px solid rgba($azul-escuro, .2);
+    border-radius: 999px;
+}
+
+.load-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.5rem;
+    color: $credito;
+    background: rgba($credito, .06);
+    border: 1px solid rgba($credito, .25);
+    border-radius: 1rem;
+}
+
+// Resumo
+.summary-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    background: rgba($azul-claro, .14);
+    border: 1px solid rgba($azul-escuro, .25);
+    border-radius: 1rem;
+}
+
+.summary-metric {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-width: 0;
+}
+
+.summary-label {
+    color: $azul-escuro;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.summary-value {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.debit-value {
+    color: $debito;
+}
+
+.credit-value {
+    color: $credito;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    font-size: .875rem;
+    font-weight: 700;
+    border-radius: 999px;
+}
+
+.status-badge.is-balanced {
+    color: $debito;
+    background: rgba($debito, .12);
+}
+
+.status-badge.is-unbalanced {
+    color: $credito;
+    background: rgba($credito, .1);
+}
+
+.summary-actions {
+    display: flex;
+    gap: .75rem;
+}
+
+.save-button {
+    --bs-btn-bg: #{$azul-escuro};
+    --bs-btn-border-color: #{$azul-escuro};
+    --bs-btn-hover-bg: #{$azul-escuro};
+    --bs-btn-hover-border-color: #{$azul-escuro};
+    --bs-btn-active-bg: #{$azul-escuro};
+    --bs-btn-active-border-color: #{$azul-escuro};
+    --bs-btn-disabled-bg: #{rgba($azul-escuro, .45)};
+    --bs-btn-disabled-border-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    white-space: nowrap;
+}
+
+.hint-text {
+    color: var(--bs-secondary-color);
+    font-size: .9rem;
+}
+
+// Barra de filtros
+.balance-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin: 2.5rem 0 1rem;
+}
+
+.search-field {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 24rem;
+}
+
+.search-field i {
+    position: absolute;
+    top: 50%;
+    left: .9rem;
+    color: $azul-escuro;
+    transform: translateY(-50%);
+}
+
+.search-field .form-control {
+    padding-left: 2.4rem;
+    border-color: rgba($azul-escuro, .25);
+    border-radius: .75rem;
+}
+
+.form-check-input:checked {
+    background-color: $azul-escuro;
+    border-color: $azul-escuro;
+}
+
+.clear-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-left: auto;
+    color: $credito;
+    text-decoration: none;
+}
+
+.clear-link:hover {
+    color: $credito;
+    text-decoration: underline;
+}
+
+// Tabela
+.balance-table-wrapper {
+    overflow: hidden;
+    background: rgba(white, .62);
+}
+
+.balance-table-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: rgba($azul-escuro, .12);
+}
+
+.balance-table-wrapper thead tr {
+    background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
+}
+
+.balance-table-wrapper thead th {
+    padding: 1rem 1.25rem;
+    color: $azul-escuro;
+    font-weight: 700;
+    white-space: nowrap;
+    background: transparent;
+}
+
+.balance-table-wrapper tbody td {
+    padding: .7rem 1.25rem;
+}
+
+.amount-column {
+    width: 13rem;
+    text-align: right;
+}
+
+.nature-column {
+    width: 8rem;
+}
+
+.amount-cell {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.group-row th,
+.group-row td {
+    padding: .75rem 1.25rem !important;
+    color: $azul-escuro;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    background: rgba($azul-claro, .07);
+}
+
+.account-code {
+    display: inline-block;
+    min-width: 3.5rem;
+    margin-right: .5rem;
+    color: $azul-escuro;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+tr.has-value td:first-child {
+    box-shadow: inset 3px 0 0 $azul-claro;
+}
+
+tr.is-inactive td {
+    color: var(--bs-secondary-color);
+}
+
+.inactive-badge {
+    margin-left: .5rem;
+    padding: .1rem .5rem;
+    color: #6c757d;
+    font-size: .75rem;
+    background: rgba(#6c757d, .12);
+    border-radius: 999px;
+}
+
+.nature-tag {
+    padding: .15rem .6rem;
+    color: $debito;
+    font-size: .8rem;
+    background: rgba($debito, .1);
+    border-radius: 999px;
+}
+
+.nature-tag.is-credit {
+    color: $credito;
+    background: rgba($credito, .1);
+}
+
+.amount-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    max-width: 11rem;
+}
+
+.amount-input span {
+    position: absolute;
+    left: .8rem;
+    color: #9aa5ad;
+    font-size: .85rem;
+    pointer-events: none;
+}
+
+.amount-input .form-control {
+    padding-left: 2.2rem;
+    color: #9aa5ad;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    background: rgba(white, .8);
+    border-color: rgba($azul-escuro, .18);
+    border-radius: .65rem;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.amount-input .form-control:focus {
+    border-color: $azul-claro;
+    box-shadow: 0 0 0 .2rem rgba($azul-claro, .2);
+}
+
+.amount-input.is-filled .debit-input {
+    color: $debito;
+    font-weight: 700;
+    background: rgba($debito, .05);
+    border-color: rgba($debito, .35);
+}
+
+.amount-input.is-filled .credit-input {
+    color: $credito;
+    font-weight: 700;
+    background: rgba($credito, .04);
+    border-color: rgba($credito, .3);
+}
+
+.amount-input .form-control:disabled {
+    background: rgba(#6c757d, .06);
+}
+
+.total-row td {
+    padding: 1.1rem 1.25rem;
+    background: linear-gradient(180deg, rgba(#6c757d, .05), transparent);
+    border-bottom: 0;
+}
+
+.empty-state {
+    padding: 2rem 1.25rem !important;
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .summary-panel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .summary-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .summary-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-actions {
+        flex-direction: column-reverse;
+    }
+
+    .summary-actions .btn {
+        justify-content: center;
+    }
+
+    .nature-column {
+        display: none;
+    }
+
+    .clear-link {
+        margin-left: 0;
+    }
+}

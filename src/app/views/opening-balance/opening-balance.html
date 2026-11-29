@@ -1,2 +1,152 @@
-<h1 class="h3 mb-2">Balancete inicial</h1>
-<p class="mb-0">Defina os saldos iniciais das contas da sua empresa.</p>
+<div class="view-header">
+    <div>
+        <h1 class="h3 mb-2">Balancete inicial</h1>
+        <p class="mb-0">Informe os saldos de abertura das contas. O total de débitos precisa ser igual ao total de créditos.</p>
+        @if (fiscalYear(); as year) {
+            <span class="fiscal-year-chip">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                {{ year.nome }} · início em {{ formatDate(year.dataInicio) }}
+            </span>
+        }
+    </div>
+</div>
+
+@if (loadError()) {
+    <div class="load-error" role="alert">
+        <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+        <p class="mb-0">{{ loadError() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading()" (click)="load()">Tentar novamente</button>
+    </div>
+} @else {
+
+<section class="summary-panel" aria-label="Resumo do balancete inicial">
+    <div class="summary-metric">
+        <span class="summary-label">Total de débitos</span>
+        <strong class="summary-value debit-value">{{ money(totalDebit()) }}</strong>
+    </div>
+    <div class="summary-metric">
+        <span class="summary-label">Total de créditos</span>
+        <strong class="summary-value credit-value">{{ money(totalCredit()) }}</strong>
+    </div>
+    <div class="summary-metric">
+        <span class="summary-label">Situação</span>
+        @if (isBalanced()) {
+            <span class="status-badge is-balanced"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Conferido</span>
+        } @else {
+            <span class="status-badge is-unbalanced"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Diferença de {{ money(difference()) }}</span>
+        }
+    </div>
+    <div class="summary-actions">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="!isDirty() || saving()" (click)="discardChanges()">
+            Descartar
+        </button>
+        <button type="button" class="btn btn-primary save-button" [disabled]="!canSave()" (click)="save()">
+            @if (saving()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                Salvando...
+            } @else {
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                Salvar balancete
+            }
+        </button>
+    </div>
+</section>
+
+@if (saveError()) {
+    <p class="text-danger mt-3 mb-0" role="alert">{{ saveError() }}</p>
+} @else if (feedback()) {
+    <p class="text-success mt-3 mb-0" role="status">{{ feedback() }}</p>
+} @else if (isDirty() && !isBalanced()) {
+    <p class="hint-text mt-3 mb-0">Ajuste os valores até a diferença zerar para poder salvar.</p>
+}
+
+<div class="balance-toolbar">
+    <div class="search-field">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" class="form-control" placeholder="Buscar conta por código ou nome" aria-label="Buscar conta" [value]="search()" (input)="onSearch($event)">
+    </div>
+    <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="onlyWithBalance" [checked]="onlyWithBalance()" (change)="toggleOnlyWithBalance($event)">
+        <label class="form-check-label" for="onlyWithBalance">Somente contas com saldo ({{ filledCount() }})</label>
+    </div>
+    <button type="button" class="btn btn-sm btn-link clear-link" [disabled]="!filledCount()" (click)="clearAll()">
+        <i class="bi bi-eraser" aria-hidden="true"></i>
+        Zerar todos
+    </button>
+</div>
+
+<div class="table-responsive balance-table-wrapper">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">Conta</th>
+                <th scope="col" class="nature-column">Natureza</th>
+                <th scope="col" class="amount-column">Débito</th>
+                <th scope="col" class="amount-column">Crédito</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (group of groups(); track group.type) {
+                <tr class="group-row">
+                    <th scope="rowgroup" colspan="2">{{ group.label }}</th>
+                    <td class="amount-cell">{{ money(groupTotal(group, 'debit')) }}</td>
+                    <td class="amount-cell">{{ money(groupTotal(group, 'credit')) }}</td>
+                </tr>
+                @for (row of group.rows; track row.account.contaId) {
+                    <tr [class.is-inactive]="!row.account.ativa" [class.has-value]="row.debit || row.credit">
+                        <td>
+                            <span class="account-code">{{ row.account.codigo }}</span>
+                            <span>{{ row.account.nome }}</span>
+                            @if (!row.account.ativa) {
+                                <span class="inactive-badge">Inativa</span>
+                            }
+                        </td>
+                        <td class="nature-column">
+                            <span class="nature-tag" [class.is-credit]="row.account.natureza === 'CREDORA'">
+                                {{ row.account.natureza === 'DEVEDORA' ? 'Devedora' : 'Credora' }}
+                            </span>
+                        </td>
+                        <td class="amount-column">
+                            <div class="amount-input" [class.is-filled]="row.debit">
+                                <span>R$</span>
+                                <input type="text" inputmode="numeric" class="form-control debit-input"
+                                    [value]="inputValue(row.debit)"
+                                    [disabled]="!row.account.ativa"
+                                    [attr.aria-label]="'Débito de ' + row.account.nome"
+                                    (focus)="selectAll($event)"
+                                    (input)="onAmountInput(row, 'debit', $event)">
+                            </div>
+                        </td>
+                        <td class="amount-column">
+                            <div class="amount-input" [class.is-filled]="row.credit">
+                                <span>R$</span>
+                                <input type="text" inputmode="numeric" class="form-control credit-input"
+                                    [value]="inputValue(row.credit)"
+                                    [disabled]="!row.account.ativa"
+                                    [attr.aria-label]="'Crédito de ' + row.account.nome"
+                                    (focus)="selectAll($event)"
+                                    (input)="onAmountInput(row, 'credit', $event)">
+                            </div>
+                        </td>
+                    </tr>
+                }
+            } @empty {
+                @if (loading()) {
+                    <tr><td colspan="4" class="empty-state" role="status">Carregando contas...</td></tr>
+                } @else if (rows().length) {
+                    <tr><td colspan="4" class="empty-state">Nenhuma conta encontrada para o filtro aplicado.</td></tr>
+                } @else {
+                    <tr><td colspan="4" class="empty-state">Nenhuma conta cadastrada no plano de contas.</td></tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="2"><strong>Totais</strong></td>
+                <td class="amount-cell debit-value"><strong>{{ money(totalDebit()) }}</strong></td>
+                <td class="amount-cell credit-value"><strong>{{ money(totalCredit()) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+}
