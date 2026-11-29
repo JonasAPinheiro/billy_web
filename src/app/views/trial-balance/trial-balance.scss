@@ -1,8 +1,12 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/report-filters';
 
-.report-table-wrapper { overflow: hidden; background: rgba(white, .62); }
+.report-table-wrapper { background: rgba(white, .62); }
 .report-table-wrapper .table { --bs-table-bg: transparent; --bs-table-color: #{$cor-texto}; --bs-table-border-color: rgba($azul-escuro, .12); }
 .report-table-wrapper thead tr { background: linear-gradient(180deg, transparent, rgba($azul-claro, .12)); }
-.report-table-wrapper thead th { padding: 1rem 1.25rem; color: $azul-escuro; font-weight: 700; background: transparent; }
-.report-table-wrapper tbody td { padding: 1.1rem 1.25rem; }
-.total-row td { color: #85919a; background: linear-gradient(180deg, rgba(#6c757d, .05), transparent); border-bottom: 0; }
+.report-table-wrapper :is(th, td) { padding: .75rem 1rem; }
+.report-table-wrapper thead th { color: $azul-escuro; white-space: nowrap; }
+.report-table-wrapper thead th:not(:first-child),
+.report-table-wrapper td:not([colspan]) { text-align: right; white-space: nowrap; }
+.report-table-wrapper tbody th { min-width: 11rem; font-weight: 400; }
+.total-row > * { color: $cor-texto; font-weight: 700; background: rgba($azul-claro, .08); }

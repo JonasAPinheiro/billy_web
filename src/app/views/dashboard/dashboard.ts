@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subscription, finalize, forkJoin, from, map, mergeMap, of, toArray } from 'rxjs';
 import { apiErrorMessage } from '../../core/models/api-response';
-import { BalanceSheetReport, IncomeStatementReport } from '../../core/models/financial-reports';
+import { BalanceSheetReport, IncomeStatementReport } from '../../core/models/financial-report';
 import { FiscalYear } from '../../core/models/fiscal-year';
 import { MainLayout } from '../../core/main-layout/main-layout';
 import { AccountsService } from '../../core/services/accounts';
@@ -205,7 +205,7 @@ export class Dashboard implements OnInit {
     const byAccount = new Map<string, { label: string; value: number }>();
     for (const { report } of this.monthReports()) {
       for (const line of report.linhas) {
-        if (!EXPENSE_GROUPS.includes(line.codigo)) continue;
+        if (line.tipo !== 'GRUPO' || !EXPENSE_GROUPS.includes(line.codigo)) continue;
         for (const account of line.contas ?? []) {
           const value = Number(account.valor);
           if (value >= 0) continue;
@@ -331,7 +331,11 @@ export class Dashboard implements OnInit {
           mergeMap(
             ({ month, index }) =>
               this.reports
-                .incomeStatement(month.start, month.end)
+                .incomeStatement({
+                  dataInicio: month.start,
+                  dataFim: month.end,
+                  incluirEncerramento: false,
+                })
                 .pipe(map((report) => ({ index, report }))),
             PARALLEL_REQUESTS,
           ),
@@ -339,8 +343,9 @@ export class Dashboard implements OnInit {
         )
       : of([] as MonthReport[]);
 
-    const balance =
-      baseDate >= fiscalYear.dataInicio ? this.reports.balanceSheet(baseDate) : of(null);
+    const balance = baseDate >= fiscalYear.dataInicio
+      ? this.reports.balanceSheet({ dataBase: baseDate, incluirZerados: false })
+      : of(null);
 
     const entries = this.transactions.hasEntries(fiscalYear.dataInicio, fiscalYear.dataFim);
 

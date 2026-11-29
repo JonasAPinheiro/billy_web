@@ -1,0 +1,86 @@
+<app-inventory-dialog title="Nova movimentação" [busy]="saving()" (closed)="closed.emit()">
+    @if (loading()) {
+        <p role="status" class="mb-0">Carregando produtos e contas...</p>
+    } @else if (loadError()) {
+        <p class="text-danger" role="alert">{{ loadError() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()">Tentar novamente</button>
+    } @else if (!products().length || !accounts().length) {
+        <p class="mb-0">Cadastre pelo menos um produto ativo e uma conta de contrapartida para registrar a movimentação.</p>
+    } @else {
+        <form #movementForm="ngForm" (ngSubmit)="save(movementForm)" novalidate>
+            <fieldset class="row g-3" [disabled]="saving()">
+                <div class="col-sm-6">
+                    <label for="movement-type" class="form-label">Tipo de operação</label>
+                    <select id="movement-type" name="type" class="form-select" [(ngModel)]="type" required>
+                        @for (option of movementTypes; track option[0]) {
+                            <option [value]="option[0]">{{ option[1] }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label for="movement-date" class="form-label">Data da movimentação</label>
+                    <input id="movement-date" name="date" type="date" class="form-control" [(ngModel)]="date" required>
+                </div>
+                <div class="col-12">
+                    <label for="movement-product" class="form-label">Produto</label>
+                    <select id="movement-product" name="product" class="form-select" [(ngModel)]="productId" required>
+                        <option value="" disabled>Selecione o produto</option>
+                        @for (option of products(); track option.id) {
+                            <option [value]="option.id">{{ option.codigo }} · {{ option.nome }}</option>
+                        }
+                    </select>
+                    @if (product; as selected) {
+                        <p class="form-text mb-0">Saldo atual de {{ quantityText(selected.quantidadeAtual) }} {{ selected.unidade }} · Custo médio {{ money(selected.custoMedioAtual) }}</p>
+                    }
+                </div>
+                <div class="col-sm-6">
+                    <label for="movement-quantity" class="form-label">Quantidade</label>
+                    <input id="movement-quantity" name="quantity" class="form-control" inputmode="decimal" [(ngModel)]="quantity" placeholder="0,000" required>
+                </div>
+                @if (isEntry) {
+                    <div class="col-sm-6">
+                        <label for="movement-cost" class="form-label">Custo unitário (R$)</label>
+                        <input id="movement-cost" name="cost" class="form-control" inputmode="decimal" [(ngModel)]="unitCost" placeholder="0,0000" required>
+                    </div>
+                } @else if (type === 'VENDA') {
+                    <div class="col-sm-6">
+                        <label for="movement-price" class="form-label">Preço unitário de venda (R$)</label>
+                        <input id="movement-price" name="price" class="form-control" inputmode="decimal" [(ngModel)]="unitPrice"
+                            [placeholder]="salePricePlaceholder">
+                    </div>
+                }
+                <div class="col-12">
+                    <label for="movement-account" class="form-label">Conta de contrapartida</label>
+                    <select id="movement-account" name="counterpart" class="form-select" [(ngModel)]="counterpartId" required>
+                        <option value="" disabled>Selecione a conta</option>
+                        @for (option of accounts(); track option.id) {
+                            <option [value]="option.id">{{ option.codigo }} · {{ option.nome }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-5">
+                    <label for="movement-document" class="form-label">Documento</label>
+                    <input id="movement-document" name="document" class="form-control" [(ngModel)]="document" placeholder="Opcional">
+                </div>
+                <div class="col-sm-7">
+                    <label for="movement-notes" class="form-label">Observação</label>
+                    <textarea id="movement-notes" name="notes" class="form-control" [(ngModel)]="notes" rows="1" placeholder="Opcional"></textarea>
+                </div>
+            </fieldset>
+
+            <div class="bg-body-tertiary rounded-3 p-3 mt-4">
+                <h3 class="h6 mb-2">Contabilização prevista</h3>
+                @for (entry of posting; track entry.label) {
+                    <div class="small mb-1"><strong>{{ entry.label }}</strong> · Débito em {{ entry.debit }} · Crédito em {{ entry.credit }}</div>
+                }
+            </div>
+            @if (error()) {
+                <p class="text-danger small mt-3 mb-0" role="alert">{{ error() }}</p>
+            }
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="closed.emit()">Cancelar</button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Registrando...' : 'Registrar movimentação' }}</button>
+            </div>
+        </form>
+    }
+</app-inventory-dialog>

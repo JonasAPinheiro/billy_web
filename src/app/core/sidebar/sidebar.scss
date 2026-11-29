@@ -149,13 +149,17 @@
 }
 
 .sidebar-link span {
-    max-width: 12rem;
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.25;
     transition: max-width .5s ease-in-out, opacity .3s ease;
 }
 
 .sidebar-link i {
+    flex-shrink: 0;
     font-size: 1.15rem;
 }
 
@@ -243,6 +247,7 @@
 .sidebar.is-collapsed .sidebar-link span {
     max-width: 0;
     opacity: 0;
+    white-space: nowrap;
 }
 
 .sidebar.is-collapsed .dropdown-chevron {
