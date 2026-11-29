@@ -1,57 +1,112 @@
 <h1 class="h3 mb-2">Livro razão</h1>
 <p class="mb-4">Consulte a movimentação detalhada de cada conta contábil.</p>
 
-<section class="ledger-filter" aria-label="Filtros do livro razão">
+<form class="ledger-filter" aria-label="Filtros do livro razão" (ngSubmit)="query.apply(filters)" novalidate>
     <div class="filter-field">
         <label for="ledger-start-date" class="form-label">Data de início</label>
-        <input id="ledger-start-date" type="date" class="form-control">
+        <input id="ledger-start-date" name="startDate" type="date" class="form-control" [(ngModel)]="filters.dataInicio" required>
     </div>
     <div class="filter-field">
         <label for="ledger-end-date" class="form-label">Data de fim</label>
-        <input id="ledger-end-date" type="date" class="form-control">
+        <input id="ledger-end-date" name="endDate" type="date" class="form-control" [(ngModel)]="filters.dataFim" required>
     </div>
     <div class="filter-field">
         <label for="ledger-account" class="form-label">Conta</label>
-        <select id="ledger-account" class="form-select" [(ngModel)]="selectedAccountId">
-            @for (account of accounts; track account.id) {
-                <option [value]="account.id">{{ account.name }}</option>
+        <select id="ledger-account" name="account" class="form-select" [(ngModel)]="filters.accountId">
+            <option value="">Todas as contas</option>
+            @for (account of accounts(); track account.id) {
+                <option [value]="account.id">{{ account.codigo }} · {{ account.nome }}</option>
             }
         </select>
     </div>
-</section>
+    <div class="filter-actions d-flex flex-wrap align-items-center gap-3">
+        <div class="form-check mb-0">
+            <input id="ledger-closing" name="includeClosing" class="form-check-input" type="checkbox" [(ngModel)]="filters.incluirEncerramento">
+            <label for="ledger-closing" class="form-check-label">Incluir encerramentos</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+    @if (accountsError()) {
+        <div class="filter-actions d-flex flex-wrap align-items-center gap-2">
+            <p class="text-danger mb-0" role="alert">{{ accountsError() }}</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadAccounts()">Recarregar opções</button>
+        </div>
+    }
+    @if (query.filterError()) {
+        <p class="filter-actions text-danger mb-0" role="alert">{{ query.filterError() }}</p>
+    }
+</form>
 
-<h2 class="h4 ledger-account-title">{{ selectedAccountLabel }}</h2>
+@if (success) {
+    <p class="text-success" role="status">{{ success }}</p>
+}
+@if (query.loading()) {
+    <p role="status">Carregando o livro razão...</p>
+} @else if (query.error()) {
+    <p class="text-danger" role="alert">{{ query.error() }}</p>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="query.load()">Tentar novamente</button>
+} @else if (query.result(); as result) {
+    @for (account of result.data.contas; track account.conta.id) {
+        <section class="mb-4" [attr.aria-labelledby]="'ledger-heading-' + account.conta.id">
+            <h2 class="h4 ledger-account-title" [id]="'ledger-heading-' + account.conta.id">{{ account.conta.codigo }} · {{ account.conta.nome }}</h2>
+            <div class="table-responsive ledger-table-wrapper">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Descrição</th>
+                            <th scope="col">Débito</th>
+                            <th scope="col">Crédito</th>
+                            <th scope="col">Saldo</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="opening-balance-row">
+                            <th scope="row" colspan="4">Saldo anterior</th>
+                            <td>{{ balanceText(account.saldoAnterior) }}</td>
+                            <td></td>
+                        </tr>
+                        @for (movement of account.movimentos; track $index) {
+                            <tr>
+                                <td>{{ dateText(movement.data) }}</td>
+                                <td class="history-cell">
+                                    {{ movement.historico }}
+                                    <div class="small text-body-secondary">Ref. {{ movement.numero }}</div>
+                                </td>
+                                <td>{{ movement.debito === '0.00' ? '—' : money(movement.debito) }}</td>
+                                <td>{{ movement.credito === '0.00' ? '—' : money(movement.credito) }}</td>
+                                <td>{{ balanceText(movement.saldo) }}</td>
+                                <td><app-transaction-actions [number]="movement.numero" (requested)="openAction($event, movement.lancamentoId)"></app-transaction-actions></td>
+                            </tr>
+                        } @empty {
+                            <tr><td colspan="6" class="text-center text-body-secondary">Nenhum movimento da conta no período.</td></tr>
+                        }
+                        <tr class="closing-balance-row">
+                            <th scope="row" colspan="4">Saldo final do período</th>
+                            <td><strong>{{ balanceText(account.saldoFinal) }}</strong></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    } @empty {
+        <p class="text-body-secondary">Nenhuma conta com movimento ou saldo no período.</p>
+    }
+    @if (result.totalPages > 1) {
+        <nav aria-label="Paginação do livro razão" class="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page <= 1" (click)="query.load(result.page - 1)">Anterior</button>
+            <span class="small">Página {{ result.page }} de {{ result.totalPages }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="result.page >= result.totalPages" (click)="query.load(result.page + 1)">Próxima</button>
+        </nav>
+    }
+}
 
-<div class="table-responsive ledger-table-wrapper">
-    <table class="table align-middle mb-0">
-        <thead>
-            <tr>
-                <th scope="col">Data</th>
-                <th scope="col">Descrição</th>
-                <th scope="col">Débito</th>
-                <th scope="col">Crédito</th>
-                <th scope="col">Saldo</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr class="opening-balance-row">
-                <td>—</td>
-                <td><strong>Saldo anterior</strong></td>
-                <td>—</td>
-                <td>—</td>
-                <td>R$ 0,00</td>
-            </tr>
-            <tr>
-                <td>15/01/2026</td>
-                <td>Integralização de capital</td>
-                <td>R$ 100,01</td>
-                <td>—</td>
-                <td>R$ 100,01 D</td>
-            </tr>
-            <tr class="closing-balance-row">
-                <td colspan="4"><strong>Saldo final do período</strong></td>
-                <td><strong>R$ 100,01 D</strong></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+@if (action; as selected) {
+    @if (selected.type === 'edit') {
+        <app-new-transaction-modal [transactionId]="selected.id" (closed)="action = null" (saved)="finishAction()"></app-new-transaction-modal>
+    } @else {
+        <app-reverse-transaction-modal [transactionId]="selected.id" (closed)="action = null" (saved)="finishAction()"></app-reverse-transaction-modal>
+    }
+}

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 import { apiConfiguration } from '../configuration/api-configuration';
 import { Account, AccountDomains, AccountPage, NewAccount } from '../models/account';
 import { ApiResponse, responseData } from '../models/api-response';
@@ -19,11 +19,24 @@ export class AccountsService {
   }
 
   list(page: number): Observable<AccountPage> {
+    return this.listPage(page, 20);
+  }
+
+  all(activeOnly = false): Observable<Account[]> {
+    return this.listPage(1, 100, activeOnly).pipe(
+      expand(({ page, totalPages }) =>
+        page < totalPages ? this.listPage(page + 1, 100, activeOnly) : EMPTY,
+      ),
+      reduce((accounts, page) => accounts.concat(page.accounts), [] as Account[]),
+    );
+  }
+
+  private listPage(page: number, pageSize: number, activeOnly = false): Observable<AccountPage> {
     return this.authenticated
       .send((headers) =>
         this.http.get<ApiResponse<Account[]>>(this.accountsUrl, {
           headers,
-          params: { formato: 'lista', page, pageSize: 20 },
+          params: { formato: 'lista', page, pageSize, ...(activeOnly ? { ativa: 'true' } : {}) },
         }),
       )
       .pipe(

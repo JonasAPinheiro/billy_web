@@ -12,12 +12,19 @@ import { NewTransactionModal } from '../../views/transactions/new-transaction-mo
 export class MainLayout {
   isSidebarCollapsed = false;
   isNewTransactionModalOpen = false;
+  createdTransactionNumber = '';
 
   openNewTransactionModal(): void {
+    this.createdTransactionNumber = '';
     this.isNewTransactionModalOpen = true;
   }
 
   closeNewTransactionModal(): void {
     this.isNewTransactionModalOpen = false;
+  }
+
+  onTransactionSaved(number: string): void {
+    this.createdTransactionNumber = number;
+    this.closeNewTransactionModal();
   }
 }

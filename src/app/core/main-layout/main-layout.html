@@ -3,6 +3,9 @@
     <section class="system-content" aria-label="Conteúdo principal">
         <div class="content-card shadow-lg border-0 rounded-5">
             <div class="content-scroll">
+                @if (createdTransactionNumber) {
+                    <p class="text-success" role="status">Lançamento {{ createdTransactionNumber }} salvo com sucesso.</p>
+                }
                 <router-outlet></router-outlet>
             </div>
         </div>
@@ -10,5 +13,5 @@
 </main>
 
 @if (isNewTransactionModalOpen) {
-    <app-new-transaction-modal (closed)="closeNewTransactionModal()"></app-new-transaction-modal>
+    <app-new-transaction-modal (closed)="closeNewTransactionModal()" (saved)="onTransactionSaved($event.numero)"></app-new-transaction-modal>
 }

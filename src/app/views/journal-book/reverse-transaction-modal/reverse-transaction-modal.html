@@ -1,14 +1,38 @@
 <div class="reverse-modal-backdrop" (click)="close()">
-    <section class="reverse-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="reverse-transaction-title" (click)="$event.stopPropagation()">
+    <section class="reverse-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="reverse-transaction-title" (click)="$event.stopPropagation()" (keydown.escape)="close()">
         <div class="card-body reverse-modal-body">
             <div class="reverse-icon"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></div>
-            <h2 id="reverse-transaction-title" class="h4 mb-3">Confirmar reversão</h2>
-            <p class="mb-3">Tem certeza que deseja confirmar a reversão deste lançamento?</p>
-            <p class="reverse-warning mb-4">Será realizado um lançamento de estorno para anular o efeito contábil deste lançamento.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancelar</button>
-                <button type="button" class="btn btn-danger">Confirmar reversão</button>
-            </div>
+            <h2 id="reverse-transaction-title" class="h4 mb-3">Estornar lançamento</h2>
+            @if (loading()) {
+                <p role="status">Carregando lançamento...</p>
+            } @else if (loadError()) {
+                <p class="text-danger" role="alert">{{ loadError() }}</p>
+                <button type="button" class="btn btn-outline-secondary" (click)="load()">Tentar novamente</button>
+            } @else if (restriction()) {
+                <p role="status">{{ restriction() }}</p>
+            } @else if (transaction(); as item) {
+                <p class="mb-2"><strong>{{ item.numero }}</strong> · {{ item.historico }}</p>
+                <p class="reverse-warning mb-4">O estorno registra um lançamento inverso e mantém o original no livro.</p>
+                <form (ngSubmit)="reverse()" novalidate>
+                    <fieldset class="text-start mb-4" [disabled]="saving()">
+                        <label for="reversal-date" class="form-label">Data do estorno</label>
+                        <input id="reversal-date" name="reverseDate" type="date" class="form-control mb-3" [(ngModel)]="date" [min]="item.data" required>
+                        <label for="reversal-reason" class="form-label">Motivo</label>
+                        <textarea id="reversal-reason" name="reverseReason" class="form-control" rows="2" [(ngModel)]="reason" placeholder="Opcional"></textarea>
+                    </fieldset>
+                    @if (error()) {
+                        <p class="text-danger small" role="alert">{{ error() }}</p>
+                    }
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="close()">Cancelar</button>
+                        <button type="submit" class="btn btn-danger" [disabled]="saving()">{{ saving() ? 'Estornando...' : 'Confirmar estorno' }}</button>
+                    </div>
+                </form>
+            }
+
+            @if (!transaction() || restriction()) {
+                <button type="button" class="btn btn-outline-secondary mt-2" (click)="close()">Fechar</button>
+            }
         </div>
     </section>
 </div>

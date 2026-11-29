@@ -1,50 +1,88 @@
 <div class="transaction-modal-backdrop" (click)="close()">
-    <section class="transaction-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="new-transaction-title" (click)="$event.stopPropagation()">
+    <section class="transaction-modal card border-0 rounded-5 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="transaction-title" (click)="$event.stopPropagation()" (keydown.escape)="close()">
         <div class="card-body transaction-modal-body">
             <div class="modal-header-content">
-                <h2 id="new-transaction-title" class="h4 mb-0">Novo lançamento contábil</h2>
-                <button type="button" class="modal-close" aria-label="Fechar modal" (click)="close()">
+                <h2 id="transaction-title" class="h4 mb-0">{{ transactionId() ? 'Editar lançamento contábil' : 'Novo lançamento contábil' }}</h2>
+                <button type="button" class="modal-close" aria-label="Fechar modal" [disabled]="saving()" (click)="close()">
                     <i class="bi bi-x-lg" aria-hidden="true"></i>
                 </button>
             </div>
 
-            <form class="transaction-form">
-                <div class="form-fields">
-                    <div>
-                        <label for="transaction-date" class="form-label">Data do lançamento</label>
-                        <input id="transaction-date" name="transactionDate" type="date" class="form-control" required>
-                    </div>
+            @if (loading()) {
+                <p class="mb-0" role="status">Carregando dados do lançamento...</p>
+            } @else if (loadError()) {
+                <p class="text-danger" role="alert">{{ loadError() }}</p>
+                <button type="button" class="btn btn-outline-secondary" (click)="load()">Tentar novamente</button>
+            } @else if (restriction()) {
+                <p class="mb-0" role="status">{{ restriction() }}</p>
+            } @else if (!accounts().length) {
+                <p class="mb-0">Cadastre contas ativas no Plano de contas para registrar um lançamento.</p>
+            } @else {
+                <form #transactionForm="ngForm" (ngSubmit)="save(transactionForm)" novalidate>
+                    <fieldset [disabled]="saving()" class="form-fields">
+                        <div>
+                            <label for="transaction-date" class="form-label">Data do lançamento</label>
+                            <input id="transaction-date" name="transactionDate" type="date" class="form-control" [(ngModel)]="date" required>
+                        </div>
+                        <div>
+                            <label for="transaction-document" class="form-label">Documento</label>
+                            <input id="transaction-document" name="transactionDocument" type="text" class="form-control" [(ngModel)]="document" placeholder="Opcional">
+                        </div>
+                        <div class="full-width">
+                            <label for="transaction-description" class="form-label">Histórico</label>
+                            <input id="transaction-description" name="transactionDescription" type="text" class="form-control" [(ngModel)]="description" required>
+                        </div>
 
-                    <div>
-                        <label for="transaction-description" class="form-label">Descrição do lançamento</label>
-                        <input id="transaction-description" name="transactionDescription" type="text" class="form-control" placeholder="Descreva o lançamento" required>
-                    </div>
+                        <div class="full-width">
+                            <h3 class="h6 mb-3">Partidas</h3>
+                            @for (entry of entries; track entry.key; let index = $index) {
+                                <div class="entry-fields">
+                                    <div>
+                                        <label [for]="'entry-side-' + entry.key" class="form-label">Tipo</label>
+                                        <select [id]="'entry-side-' + entry.key" [name]="'entrySide' + entry.key" class="form-select" [(ngModel)]="entry.tipo" required>
+                                            <option value="DEBITO">Débito</option>
+                                            <option value="CREDITO">Crédito</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label [for]="'entry-account-' + entry.key" class="form-label">Conta</label>
+                                        <select [id]="'entry-account-' + entry.key" [name]="'entryAccount' + entry.key" class="form-select" [(ngModel)]="entry.contaId" required>
+                                            <option value="" disabled>Selecione uma conta</option>
+                                            @if (entry.missingAccountLabel) {
+                                                <option [value]="entry.originalAccountId" disabled>{{ entry.missingAccountLabel }}</option>
+                                            }
+                                            @for (account of accounts(); track account.id) {
+                                                <option [value]="account.id">{{ account.codigo }} · {{ account.nome }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label [for]="'entry-amount-' + entry.key" class="form-label">Valor</label>
+                                        <input #amountInput [id]="'entry-amount-' + entry.key" [name]="'entryAmount' + entry.key" class="form-control" inputmode="numeric" [value]="amountText(entry.valor)" (input)="updateAmount(entry, amountInput, $event)" (paste)="pasteAmount(entry, amountInput, $event)" placeholder="R$ 0,00" required>
+                                    </div>
+                                    @if (entries.length > 2) {
+                                        <button type="button" class="btn btn-outline-secondary" [attr.aria-label]="'Remover partida ' + (index + 1)" (click)="removeEntry(entry.key)">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-primary" (click)="addEntry()">Adicionar partida</button>
+                        </div>
+                    </fieldset>
 
-                    <div>
-                        <label for="debit-account" class="form-label">Conta a debitar</label>
-                        <select id="debit-account" name="debitAccount" class="form-select" required>
-                            <option value="" selected disabled>Selecione uma conta</option>
-                        </select>
-                    </div>
+                    @if (saveError()) {
+                        <p class="text-danger small mt-3 mb-0" role="alert">{{ saveError() }}</p>
+                    }
 
-                    <div>
-                        <label for="credit-account" class="form-label">Conta a creditar</label>
-                        <select id="credit-account" name="creditAccount" class="form-select" required>
-                            <option value="" selected disabled>Selecione uma conta</option>
-                        </select>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="close()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary save-transaction-button" [disabled]="saving()">
+                            {{ saving() ? 'Salvando...' : transactionId() ? 'Salvar alterações' : 'Salvar lançamento' }}
+                        </button>
                     </div>
-
-                    <div>
-                        <label for="transaction-amount" class="form-label">Valor</label>
-                        <input id="transaction-amount" name="transactionAmount" type="text" class="form-control" inputmode="numeric" [(ngModel)]="amount" (input)="formatAmount($event)" required>
-                    </div>
-                </div>
-
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancelar</button>
-                    <button type="button" class="btn btn-primary save-transaction-button">Salvar lançamento</button>
-                </div>
-            </form>
+                </form>
+            }
         </div>
     </section>
 </div>
