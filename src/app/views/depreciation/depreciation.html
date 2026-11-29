@@ -1,0 +1,201 @@
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Depreciação</h1>
+        <p class="page-text">Todo mês os bens perdem um pouco de valor. Escolha o mês, confira a prévia e lance a depreciação na contabilidade.</p>
+    </div>
+</header>
+
+<section class="period-bar" aria-label="Mês da depreciação">
+    <div class="period-picker">
+        <label for="period" class="period-label">Mês</label>
+        <div class="period-controls">
+            <button type="button" class="step" (click)="stepPeriod(-1)" [disabled]="simulationLoading()" aria-label="Mês anterior">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+            <input id="period" type="month" class="form-control" [max]="maxPeriod" [ngModel]="period()" (ngModelChange)="onPeriodChange($event)">
+            <button type="button" class="step" (click)="stepPeriod(1)" [disabled]="simulationLoading() || period() >= maxPeriod" aria-label="Próximo mês">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+    <p class="period-name">{{ longPeriod(period()) }}</p>
+</section>
+
+@if (notice()) {
+    <p class="notice-success" role="status"><i class="bi bi-check2" aria-hidden="true"></i> {{ notice() }}</p>
+}
+
+<section class="preview" aria-live="polite" [class.is-loading]="simulationLoading()">
+    @if (simulationError()) {
+        <div class="notice-error" role="alert">
+            <p>{{ simulationError() }}</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="simulate()">Tentar de novo</button>
+        </div>
+    } @else if (simulation(); as sim) {
+        @if (sim.jaProcessada) {
+            <div class="state">
+                <i class="bi bi-check2-circle state-icon is-done" aria-hidden="true"></i>
+                <div>
+                    <h2 class="state-title">{{ longPeriod(sim.competencia) }} já está lançado</h2>
+                    <p>A depreciação deste mês já foi processada. Para refazer, estorne o mês no histórico abaixo (só o mais recente pode ser estornado).</p>
+                </div>
+            </div>
+        } @else if (!sim.itens.length) {
+            <div class="state">
+                <i class="bi bi-calendar-check state-icon" aria-hidden="true"></i>
+                <div>
+                    <h2 class="state-title">Nada para depreciar em {{ longPeriod(sim.competencia) }}</h2>
+                    <p>Nenhum bem em uso tem depreciação prevista neste mês. Bens comprados depois deste mês, sem vida útil ou já totalmente depreciados não entram.</p>
+                    <a routerLink="/app/assets" class="link">Ver bens do ativo</a>
+                </div>
+            </div>
+        } @else {
+            <div class="preview-top">
+                <dl class="figures">
+                    <div class="figure is-main" style="--series: #E8875B">
+                        <dt>Depreciação do mês</dt>
+                        <dd class="figure-value">{{ money(sim.totalDepreciacao) }}</dd>
+                        <dd class="figure-note">Será lançada como despesa</dd>
+                    </div>
+                    <div class="figure" style="--series: #3F8EBF">
+                        <dt>Bens depreciados</dt>
+                        <dd class="figure-value">{{ sim.itens.length }}</dd>
+                        <dd class="figure-note">Em uso e com vida útil</dd>
+                    </div>
+                </dl>
+
+                <aside class="entry" aria-labelledby="entry-title">
+                    <h2 id="entry-title" class="entry-title">Lançamento que será criado</h2>
+                    <ul class="entry-lines">
+                        @for (line of sim.partidasPrevistas; track line.contaCodigo + line.tipo) {
+                            <li>
+                                <span class="entry-side" [class.is-credit]="line.tipo === 'CREDITO'">{{ line.tipo === 'DEBITO' ? 'D' : 'C' }}</span>
+                                <span class="entry-account">{{ line.contaCodigo }} {{ line.contaNome }}</span>
+                                <span class="entry-value">{{ money(line.valor) }}</span>
+                            </li>
+                        }
+                    </ul>
+                    <p class="entry-note">Data do lançamento: último dia de {{ longPeriod(sim.competencia) }}.</p>
+                </aside>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Bem</th>
+                            <th scope="col" class="num">Depreciação</th>
+                            <th scope="col" class="num">Acumulada após</th>
+                            <th scope="col" class="num">Valor contábil após</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of sim.itens; track item.ativoId) {
+                            <tr>
+                                <td>
+                                    <a [routerLink]="['/app/assets', item.ativoId]" class="asset-link">{{ item.nome }}</a>
+                                    <span class="asset-code">{{ item.codigo }}</span>
+                                </td>
+                                <td class="num strong">{{ money(item.valor) }}</td>
+                                <td class="num">{{ money(item.depreciacaoAcumuladaApos) }}</td>
+                                <td class="num">{{ money(item.valorContabilApos) }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (processError()) {
+                <p class="process-error" role="alert">{{ processError() }}</p>
+            }
+
+            <div class="process-row">
+                <button type="button" class="btn btn-billy" [disabled]="!canProcess()" (click)="process()">
+                    @if (processing()) {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Lançando depreciação
+                    } @else {
+                        Lançar depreciação de {{ shortPeriod(sim.competencia) }}
+                    }
+                </button>
+                <span class="muted">Dá para desfazer depois, estornando o mês.</span>
+            </div>
+        }
+    } @else {
+        <p class="muted">Calculando a prévia…</p>
+    }
+</section>
+
+<section class="history" aria-labelledby="history-title">
+    <h2 id="history-title" class="section-title">Meses lançados</h2>
+    @if (historyError()) {
+        <p class="text-danger">{{ historyError() }}</p>
+    } @else if (history(); as page) {
+        @if (!page.periods.length) {
+            <p class="section-text">Nenhum mês lançado ainda.</p>
+        } @else {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mês</th>
+                            <th scope="col" class="num">Total</th>
+                            <th scope="col" class="num">Bens</th>
+                            <th scope="col" class="actions-col"><span class="visually-hidden">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of page.periods; track item.competencia) {
+                            <tr>
+                                <td>{{ longPeriod(item.competencia) }}</td>
+                                <td class="num">{{ money(item.totalDepreciacao) }}</td>
+                                <td class="num">{{ item.quantidadeAtivos }}</td>
+                                <td class="actions-col">
+                                    @if (item.competencia === latestPeriod()) {
+                                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="openReverse(item)">Estornar</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (page.totalPages > 1) {
+                <nav class="pager" aria-label="Paginação do histórico">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page.page <= 1" (click)="goToHistoryPage(page.page - 1)">Mais recentes</button>
+                    <span>Página {{ page.page }} de {{ page.totalPages }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page.page >= page.totalPages" (click)="goToHistoryPage(page.page + 1)">Mais antigos</button>
+                </nav>
+            }
+        }
+    }
+</section>
+
+@if (reversing(); as item) {
+    <div class="modal-backdrop-billy" (click)="closeReverse()">
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reverse-title" (click)="$event.stopPropagation()" (keydown.escape)="closeReverse()">
+            <div class="modal-scroll">
+                <header class="modal-head">
+                    <div>
+                        <h2 id="reverse-title">Estornar {{ longPeriod(item.competencia) }}</h2>
+                        <p>{{ money(item.totalDepreciacao) }} em {{ item.quantidadeAtivos }} {{ item.quantidadeAtivos === 1 ? 'bem' : 'bens' }}</p>
+                    </div>
+                    <button type="button" class="modal-close" aria-label="Fechar" [disabled]="reverseSaving()" (click)="closeReverse()">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </header>
+                <p>A contabilidade recebe um lançamento inverso e os bens voltam ao valor contábil anterior. O mês pode ser lançado de novo depois.</p>
+                <label for="reverse-reason" class="form-label">Motivo</label>
+                <textarea id="reverse-reason" class="form-control" rows="2" placeholder="Opcional" [ngModel]="reverseReason()" (ngModelChange)="reverseReason.set($event)" [disabled]="reverseSaving()"></textarea>
+                @if (reverseError()) {
+                    <p class="modal-error" role="alert">{{ reverseError() }}</p>
+                }
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-quiet" [disabled]="reverseSaving()" (click)="closeReverse()">Cancelar</button>
+                    <button type="button" class="btn btn-danger btn-quiet" [disabled]="reverseSaving()" (click)="confirmReverse()">
+                        {{ reverseSaving() ? 'Estornando' : 'Estornar mês' }}
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+}

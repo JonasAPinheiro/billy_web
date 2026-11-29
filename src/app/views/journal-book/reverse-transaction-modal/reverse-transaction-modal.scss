@@ -1,10 +1,11 @@
 @use '../../../../styles/variables' as *;
+@use '../../../../styles/scroll' as *;
 
 .reverse-modal-backdrop { position: fixed; z-index: 1050; inset: 0; display: grid; place-items: center; padding: 1.5rem; background: rgba($cor-texto, .22); backdrop-filter: blur(.25rem); }
-.reverse-modal { width: min(100%, 31rem); max-height: calc(100dvh - 3rem); overflow-y: auto; text-align: center; animation: modal-enter .25s ease-out; }
-.reverse-modal-body { padding: 2.5rem; }
+.reverse-modal { width: min(100%, 31rem); max-height: calc(100dvh - 3rem); text-align: center; animation: modal-enter .25s ease-out; @include scroll-frame; }
+.reverse-modal-body { padding: 1.75rem; @include scroll-area; }
 .reverse-icon { display: grid; width: 3.5rem; height: 3.5rem; margin: 0 auto 1.25rem; color: #c2413c; font-size: 1.5rem; background: rgba(#c2413c, .12); border-radius: 50%; place-items: center; }
 .reverse-warning { color: #9f312c; }
 .modal-actions { display: flex; justify-content: center; gap: .75rem; }
 @keyframes modal-enter { from { opacity: 0; transform: translateY(.75rem) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@media (max-width: 575.98px) { .modal-actions { align-items: stretch; flex-direction: column; } .reverse-modal-body { padding: 2rem 1.5rem; } }
+@media (max-width: 575.98px) { .modal-actions { align-items: stretch; flex-direction: column; } .reverse-modal-body { padding: 1.25rem .75rem; } }

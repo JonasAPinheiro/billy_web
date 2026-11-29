@@ -28,6 +28,12 @@
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    // Esmaece o que ainda está fora da área visível; o tamanho vem do componente
+    // (--fade-top / --fade-bottom) e encolhe conforme se rola até a borda.
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
 }
 
 .sidebar::-webkit-scrollbar {

@@ -1,0 +1,137 @@
+<div class="modal-backdrop-billy" (click)="close()">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="asset-form-title" (click)="$event.stopPropagation()" (keydown.escape)="close()">
+        <div class="modal-scroll">
+            <header class="modal-head">
+                <div>
+                    <h2 id="asset-form-title">{{ isEdit() ? 'Editar bem' : 'Novo bem' }}</h2>
+                    <p>{{ isEdit() ? 'Altere os dados do bem.' : 'Cadastre uma máquina, veículo, computador ou outro bem de uso da empresa.' }}</p>
+                </div>
+                <button type="button" class="modal-close" aria-label="Fechar" [disabled]="saving()" (click)="close()">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            @if (loadingAccounts()) {
+                <p role="status">Carregando o plano de contas…</p>
+            } @else if (loadError()) {
+                <p class="modal-error" role="alert">{{ loadError() }}</p>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-quiet" (click)="loadAccounts()">Tentar de novo</button>
+                </div>
+            } @else {
+                <form (ngSubmit)="save()" novalidate>
+                    <fieldset [disabled]="saving()">
+                        <div class="grid two">
+                            <div>
+                                <label class="form-label" for="asset-code">Código</label>
+                                <input id="asset-code" name="codigo" class="form-control" [(ngModel)]="codigo" placeholder="Ex.: MAQ-001" maxlength="40" required>
+                            </div>
+                            <div>
+                                <label class="form-label" for="asset-name">Nome do bem</label>
+                                <input id="asset-name" name="nome" class="form-control" [(ngModel)]="nome" placeholder="Ex.: Notebook Dell" maxlength="150" required>
+                            </div>
+                        </div>
+
+                        @if (valuesLocked()) {
+                            <p class="locked-note"><i class="bi bi-lock" aria-hidden="true"></i> {{ lockReason() }}</p>
+                        } @else {
+                            <div class="group">
+                                <span class="group-title">Depreciação</span>
+                                <div class="choice" role="radiogroup" aria-label="O bem deprecia?">
+                                    <label [class.is-selected]="depreciates()">
+                                        <input type="radio" name="deprecia" [checked]="depreciates()" (change)="setDepreciates(true)">
+                                        <span><strong>Deprecia</strong>Perde valor com o uso, como máquinas e veículos</span>
+                                    </label>
+                                    <label [class.is-selected]="!depreciates()">
+                                        <input type="radio" name="deprecia" [checked]="!depreciates()" (change)="setDepreciates(false)">
+                                        <span><strong>Não deprecia</strong>Como terrenos e obras de arte</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid two">
+                                <div>
+                                    <label class="form-label" for="asset-account">Conta do bem</label>
+                                    <select id="asset-account" name="contaAtivoId" class="form-select" [(ngModel)]="contaAtivoId" required>
+                                        <option value="" disabled>Escolha uma conta</option>
+                                        @for (account of assetAccountOptions(); track account.id) {
+                                            <option [value]="account.id">{{ account.codigo }} {{ account.nome }}</option>
+                                        }
+                                    </select>
+                                    @if (!assetAccountOptions().length) {
+                                        <p class="form-hint">Nenhuma conta {{ depreciates() ? 'de imobilizado ou intangível' : 'de ativo' }} ativa no plano de contas.</p>
+                                    }
+                                </div>
+                                <div>
+                                    <label class="form-label" for="asset-date">Data de aquisição</label>
+                                    <input id="asset-date" name="dataAquisicao" type="date" class="form-control" [(ngModel)]="dataAquisicao" required>
+                                </div>
+                            </div>
+
+                            <div class="grid" [class.three]="depreciates()" [class.two]="!depreciates()">
+                                <div>
+                                    <label class="form-label" for="asset-value">Valor de aquisição</label>
+                                    <div class="money-field">
+                                        <span aria-hidden="true">R$</span>
+                                        <input id="asset-value" class="form-control" inputmode="numeric" autocomplete="off" [value]="valorAquisicao" (input)="valorAquisicao = maskMoney($event)" placeholder="0,00" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="asset-residual">Valor residual</label>
+                                    <div class="money-field">
+                                        <span aria-hidden="true">R$</span>
+                                        <input id="asset-residual" class="form-control" inputmode="numeric" autocomplete="off" [value]="valorResidual" (input)="valorResidual = maskMoney($event)" placeholder="0,00" aria-describedby="residual-hint">
+                                    </div>
+                                    <p id="residual-hint" class="form-hint">Quanto o bem ainda vale no fim da vida útil.</p>
+                                </div>
+                                @if (depreciates()) {
+                                    <div>
+                                        <label class="form-label" for="asset-life">Vida útil (meses)</label>
+                                        <input id="asset-life" name="vidaUtilMeses" type="number" min="1" max="1200" step="1" class="form-control" [(ngModel)]="vidaUtilMeses" aria-describedby="life-hint" required>
+                                        <p id="life-hint" class="form-hint">{{ lifespanText() }}</p>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (!isEdit()) {
+                                <div class="group">
+                                    <label class="check">
+                                        <input type="checkbox" name="contabilizar" class="form-check-input" [(ngModel)]="contabilizarAquisicao">
+                                        <span>Registrar a compra na contabilidade</span>
+                                    </label>
+                                    @if (contabilizarAquisicao) {
+                                        <label class="form-label d-block mt-3" for="asset-counterpart">Pago com</label>
+                                        <select id="asset-counterpart" name="contaContrapartidaId" class="form-select" [(ngModel)]="contaContrapartidaId" aria-describedby="counterpart-hint">
+                                            <option value="" disabled>Escolha a conta de onde saiu o dinheiro</option>
+                                            @for (account of counterpartOptions(); track account.id) {
+                                                <option [value]="account.id">{{ account.codigo }} {{ account.nome }}</option>
+                                            }
+                                        </select>
+                                        <p id="counterpart-hint" class="form-hint">Ex.: Bancos, se foi pago à vista, ou Fornecedores, se ficou a pagar.</p>
+                                    } @else {
+                                        <p class="form-hint">Use quando a compra já foi lançada antes, por exemplo no balancete inicial.</p>
+                                    }
+                                </div>
+                            }
+                        }
+                    </fieldset>
+
+                    @if (error()) {
+                        <p class="modal-error" role="alert">{{ error() }}</p>
+                    }
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline-secondary btn-quiet" [disabled]="saving()" (click)="close()">Cancelar</button>
+                        <button type="submit" class="btn btn-billy" [disabled]="saving()">
+                            @if (saving()) {
+                                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Salvando
+                            } @else {
+                                {{ isEdit() ? 'Salvar alterações' : 'Cadastrar bem' }}
+                            }
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</div>

@@ -1,0 +1,141 @@
+@use 'variables' as *;
+@use 'scroll' as *;
+
+// Base dos modais das telas de ativos: fundo desfocado, cartão branco,
+// cabeçalho com título e botão de fechar, ações alinhadas à direita.
+@mixin modal($width: 36rem) {
+    .modal-backdrop-billy {
+        position: fixed;
+        z-index: 1050;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: rgba($cor-texto, .22);
+        backdrop-filter: blur(.25rem);
+    }
+
+    .modal-card {
+        width: min(100%, $width);
+        max-height: calc(100dvh - 3rem);
+        @include scroll-frame;
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 1.5rem 3rem rgba($cor-texto, .18);
+        animation: modal-enter .25s ease-out;
+    }
+
+    // Área que rola dentro do cartão (2.25rem no total com o afastamento da moldura)
+    .modal-scroll {
+        padding: 1.5rem;
+        @include scroll-area;
+    }
+
+    .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+
+        h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        p {
+            margin: .35rem 0 0;
+            color: #5d7282;
+            font-size: .95rem;
+        }
+    }
+
+    .modal-close {
+        display: grid;
+        flex: 0 0 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        color: $cor-texto;
+        background: transparent;
+        border: 0;
+        border-radius: .5rem;
+        place-items: center;
+    }
+
+    .modal-close:hover {
+        color: $azul-escuro;
+        background: #F3F8FB;
+    }
+
+    .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .75rem;
+        margin-top: 1.75rem;
+    }
+
+    .modal-error {
+        margin: 1.25rem 0 0;
+        color: #c2413c;
+        font-size: .95rem;
+    }
+
+    .form-label {
+        font-size: .95rem;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 2.75rem;
+        border-color: rgba($azul-escuro, .3);
+        border-radius: .6rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: $azul-claro;
+        box-shadow: 0 0 0 .2rem rgba($azul-claro, .25);
+    }
+
+    .form-hint {
+        margin: .35rem 0 0;
+        color: #5d7282;
+        font-size: .85rem;
+    }
+
+    .btn-billy {
+        --bs-btn-color: white;
+        --bs-btn-bg: #{$azul-escuro};
+        --bs-btn-border-color: #{$azul-escuro};
+        --bs-btn-hover-color: white;
+        --bs-btn-hover-bg: #357CA8;
+        --bs-btn-hover-border-color: #357CA8;
+        --bs-btn-active-bg: #2F6F96;
+        --bs-btn-active-border-color: #2F6F96;
+        --bs-btn-disabled-bg: #{rgba($azul-escuro, .4)};
+        --bs-btn-disabled-border-color: transparent;
+        min-height: 2.75rem;
+        padding-inline: 1.25rem;
+        border-radius: .6rem;
+    }
+
+    .btn-quiet {
+        min-height: 2.75rem;
+        padding-inline: 1.1rem;
+        border-radius: .6rem;
+    }
+
+    @keyframes modal-enter {
+        from {
+            opacity: 0;
+            transform: translateY(.75rem) scale(.98);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .modal-card {
+            animation: none;
+        }
+    }
+}

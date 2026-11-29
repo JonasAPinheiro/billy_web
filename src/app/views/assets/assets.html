@@ -1,0 +1,149 @@
+<header class="page-head">
+    <div>
+        <h1 class="page-title">Bens do ativo</h1>
+        <p class="page-text">Máquinas, veículos, computadores e outros bens que a empresa usa, e quanto cada um ainda vale.</p>
+    </div>
+    <button type="button" class="btn btn-billy" (click)="openForm()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Novo bem
+    </button>
+</header>
+
+@if (created(); as asset) {
+    <p class="notice-success" role="status">
+        <i class="bi bi-check2" aria-hidden="true"></i>
+        {{ asset.codigo }} {{ asset.nome }} cadastrado.
+        <a [routerLink]="['/app/assets', asset.id]">Ver o bem</a>
+    </p>
+}
+
+@if (isEmptyRegister()) {
+    <section class="empty" aria-labelledby="empty-title">
+        <div class="empty-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+        </div>
+        <h2 id="empty-title" class="empty-title">Nenhum bem cadastrado ainda</h2>
+        <p class="empty-text">
+            Cadastre o que a empresa usa para trabalhar, como computadores, máquinas e veículos.
+            O Billy calcula a depreciação de cada um mês a mês e mantém o valor contábil em dia.
+        </p>
+        <button type="button" class="btn btn-billy" (click)="openForm()">Cadastrar o primeiro bem</button>
+    </section>
+} @else {
+    @if (report(); as rep) {
+        <dl class="figures">
+            <div class="figure" style="--series: #3F8EBF">
+                <dt>Custo de aquisição</dt>
+                <dd class="figure-value">{{ money(rep.totais.valorAquisicao) }}</dd>
+                <dd class="figure-note">{{ inUseCount() }} {{ inUseCount() === 1 ? 'bem em uso' : 'bens em uso' }}</dd>
+            </div>
+            <div class="figure" style="--series: #E8875B">
+                <dt>Depreciação acumulada</dt>
+                <dd class="figure-value">{{ money(rep.totais.depreciacaoAcumulada) }}</dd>
+                <dd class="figure-note">Valor já lançado como despesa</dd>
+            </div>
+            <div class="figure is-main" style="--series: #083551">
+                <dt>Valor contábil</dt>
+                <dd class="figure-value">{{ money(rep.totais.valorContabil) }}</dd>
+                <dd class="figure-note">Quanto os bens valem hoje nos livros</dd>
+            </div>
+        </dl>
+        <p class="reconcile" [class.is-off]="!rep.conciliacao.conciliado">
+            @if (rep.conciliacao.conciliado) {
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                Os valores batem com o saldo das contas de ativo na contabilidade.
+            } @else {
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                Diferença de {{ money(rep.conciliacao.diferenca) }} entre o cadastro de bens e a contabilidade.
+                Confira se todas as compras foram registradas e se a depreciação está processada.
+            }
+        </p>
+    }
+
+    <div class="toolbar">
+        <div class="segmented" role="radiogroup" aria-label="Situação dos bens">
+            @for (option of statusOptions; track option.value) {
+                <button type="button" role="radio" [attr.aria-checked]="status() === option.value" [class.is-active]="status() === option.value" (click)="setStatus(option.value)">
+                    {{ option.label }}
+                </button>
+            }
+        </div>
+        <div class="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" class="form-control" placeholder="Buscar por código ou nome" aria-label="Buscar bem" [value]="search()" (input)="onSearch($event)">
+        </div>
+    </div>
+
+    @if (error()) {
+        <div class="notice-error" role="alert">
+            <p>{{ error() }}</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadList()">Tentar de novo</button>
+        </div>
+    } @else {
+        <div class="table-responsive register" [class.is-loading]="loading()">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="asset-cell">Bem</th>
+                        <th scope="col">Aquisição</th>
+                        <th scope="col" class="num">Custo</th>
+                        <th scope="col" class="life-col">Vida útil consumida</th>
+                        <th scope="col" class="num">Valor contábil</th>
+                        <th scope="col">Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (asset of assets()?.assets ?? []; track asset.id) {
+                        <tr class="row-link" tabindex="0" (click)="openAsset(asset)" (keydown.enter)="openAsset(asset)" [attr.aria-label]="'Abrir ' + asset.nome">
+                            <td class="asset-cell">
+                                <span class="asset-name">{{ asset.nome }}</span>
+                                <span class="asset-meta">{{ asset.codigo }}@if (asset.contaAtivo) {, {{ asset.contaAtivo.nome }}}</span>
+                            </td>
+                            <td class="nowrap">{{ date(asset.dataAquisicao) }}</td>
+                            <td class="num">{{ money(asset.valorAquisicao) }}</td>
+                            <td class="life-col">
+                                @let used = lifeUsed(asset);
+                                @if (used === null) {
+                                    <span class="muted">Não deprecia</span>
+                                } @else {
+                                    <div class="life" [attr.aria-label]="percent(used) + ' da vida útil de ' + lifespan(asset.vidaUtilMeses)">
+                                        <div class="life-track"><span [style.width.%]="barWidth(used)" [class.is-done]="used >= 1"></span></div>
+                                        <span class="life-text">{{ percent(used) }} de {{ lifespan(asset.vidaUtilMeses) }}</span>
+                                    </div>
+                                }
+                            </td>
+                            <td class="num strong">{{ money(asset.valorContabil) }}</td>
+                            <td class="nowrap">
+                                @if (asset.status === 'BAIXADO') {
+                                    <span class="status is-disposed">Baixado em {{ date(asset.baixa?.data) }}</span>
+                                } @else {
+                                    <span class="status">Em uso</span>
+                                }
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr>
+                            <td colspan="6" class="empty-row">
+                                {{ loading() ? 'Carregando bens…' : search() ? 'Nenhum bem encontrado para "' + search() + '".' : status() === 'BAIXADO' ? 'Nenhum bem baixado.' : 'Nenhum bem nesta situação.' }}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (assets(); as page) {
+            @if (page.totalPages > 1) {
+                <nav class="pager" aria-label="Paginação dos bens">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || page.page <= 1" (click)="goToPage(page.page - 1)">Anterior</button>
+                    <span>Página {{ page.page }} de {{ page.totalPages }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="loading() || page.page >= page.totalPages" (click)="goToPage(page.page + 1)">Próxima</button>
+                </nav>
+            }
+        }
+    }
+}
+
+@if (formOpen()) {
+    <app-asset-form-modal (closed)="formOpen.set(false)" (saved)="onCreated($event)"></app-asset-form-modal>
+}

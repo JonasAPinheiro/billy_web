@@ -47,6 +47,9 @@
 }
 
 .content-scroll {
+    // Âncora para elementos com position: absolute das páginas (ex.: .visually-hidden):
+    // sem isso eles se posicionam pela página inteira e fazem o layout todo rolar.
+    position: relative;
     height: 100%;
     padding: 2.5rem;
     overflow-y: auto;

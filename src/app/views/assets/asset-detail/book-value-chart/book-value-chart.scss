@@ -1,0 +1,142 @@
+@use '../../../../../styles/variables' as *;
+
+$tinta: $cor-texto;
+$apagado: #5d7282;
+
+:host {
+    display: block;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    margin-bottom: .75rem;
+    font-size: .85rem;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+    }
+}
+
+.legend-line {
+    display: inline-block;
+    width: 1.1rem;
+    height: 0;
+    border-top: 2px solid $azul-escuro;
+}
+
+.legend-line.is-dashed {
+    border-top-style: dashed;
+}
+
+.legend-line.is-residual {
+    border-top: 1px dashed $apagado;
+}
+
+.plot {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+svg {
+    display: block;
+    cursor: crosshair;
+}
+
+.grid {
+    stroke: rgba($azul-escuro, .12);
+}
+
+.axis {
+    fill: #6b7c88;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.residual {
+    stroke: $apagado;
+    stroke-dasharray: 3 4;
+    stroke-width: 1;
+}
+
+.area {
+    fill: rgba($azul-escuro, .08);
+}
+
+.line {
+    fill: none;
+    stroke: $azul-escuro;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.line.is-projected {
+    stroke-dasharray: 5 5;
+    stroke-width: 2;
+    opacity: .7;
+}
+
+.now-line {
+    stroke: rgba($tinta, .25);
+    stroke-dasharray: 2 3;
+}
+
+.now-dot {
+    fill: $azul-escuro;
+    stroke: white;
+    stroke-width: 2.5;
+}
+
+.hover-dot {
+    fill: white;
+    stroke: $tinta;
+    stroke-width: 2;
+}
+
+.tooltip {
+    position: absolute;
+    top: .25rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 14rem;
+    padding: .75rem .9rem;
+    font-size: .82rem;
+    pointer-events: none;
+    background: rgba(white, .97);
+    border: 1px solid rgba($azul-escuro, .18);
+    border-radius: .75rem;
+    box-shadow: 0 .75rem 2rem rgba($tinta, .12);
+    transform: translateX(1rem);
+
+    strong {
+        margin-bottom: .1rem;
+        font-size: .85rem;
+    }
+
+    span {
+        display: flex;
+        gap: 1rem;
+    }
+
+    b {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+    }
+
+    em {
+        margin-top: .2rem;
+        color: $apagado;
+        font-style: normal;
+    }
+}
+
+.tooltip.is-flipped {
+    transform: translateX(calc(-100% - 1rem));
+}
