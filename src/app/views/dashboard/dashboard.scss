@@ -52,13 +52,10 @@ $negativo: #c2413c;
     display: inline-flex;
     align-items: center;
     gap: .3rem;
-    padding: .1rem .55rem;
     color: $positivo;
     font-family: $texto-font;
-    font-size: .72rem;
+    font-size: .75rem;
     font-weight: 700;
-    background: rgba($positivo, .12);
-    border-radius: 999px;
 }
 
 .status-dot::before {
@@ -71,7 +68,6 @@ $negativo: #c2413c;
 
 .status-dot.is-closed {
     color: #6c757d;
-    background: rgba(#6c757d, .12);
 }
 
 .no-fiscal-year {
@@ -250,16 +246,26 @@ $negativo: #c2413c;
 }
 
 .insight-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .1rem;
+    color: #6b7c88;
+    font-size: .8rem;
+    text-align: right;
+}
+
+.insight-chip strong {
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
-    padding: .35rem .85rem;
+    gap: .4rem;
+    color: $cor-texto;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.insight-chip i {
     color: $azul-escuro;
-    font-size: .85rem;
-    font-weight: 700;
-    background: rgba($azul-claro, .14);
-    border: 1px solid rgba($azul-escuro, .2);
-    border-radius: 999px;
 }
 
 .dashboard-columns {

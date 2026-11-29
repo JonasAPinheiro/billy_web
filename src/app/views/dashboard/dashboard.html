@@ -75,10 +75,10 @@
                 <p class="mb-0">Quanto entrou, quanto saiu e o que sobrou em cada mês do {{ selected()?.nome }}.</p>
             </div>
             @if (bestMonth(); as best) {
-                <span class="insight-chip">
-                    <i class="bi bi-trophy" aria-hidden="true"></i>
-                    Melhor mês: {{ best.fullLabel }} ({{ money(best.result) }})
-                </span>
+                <div class="insight-chip">
+                    <span>Melhor mês · {{ best.fullLabel }}</span>
+                    <strong><i class="bi bi-trophy" aria-hidden="true"></i>{{ money(best.result) }}</strong>
+                </div>
             }
         </header>
         <app-monthly-results-chart [months]="months()" [class.is-loading]="loading()"></app-monthly-results-chart>
