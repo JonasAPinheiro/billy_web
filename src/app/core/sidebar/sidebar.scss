@@ -289,7 +289,37 @@ $chevron-size: .8rem;
 
 @media (max-width: 767.98px) {
     :host {
-        top: 1rem;
-        height: calc(100vh - 2rem);
+        position: static;
+        height: auto;
+    }
+
+    .sidebar {
+        max-height: 50dvh;
+        padding: 0 .5rem .5rem;
+        mask-image: none;
+    }
+
+    .sidebar-header {
+        flex: 0 0 auto;
+        height: 3rem;
+        margin: 0 .5rem .25rem;
+    }
+
+    .sidebar.is-collapsed {
+        padding-bottom: 0;
+
+        .sidebar-wordmark {
+            max-width: 5.5rem;
+            opacity: 1;
+        }
+
+        .sidebar-nav,
+        .sidebar-footer {
+            display: none;
+        }
+    }
+
+    .scroll-cue {
+        display: none;
     }
 }

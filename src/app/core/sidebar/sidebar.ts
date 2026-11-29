@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthenticationService } from '../services/authentication';
 
 /** Comprimento máximo do esmaecimento nas bordas do menu, em px. */
@@ -15,8 +17,17 @@ export class Sidebar implements AfterViewInit {
   private readonly authentication = inject(AuthenticationService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly mobileViewport = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 767.98px)')
+    : undefined;
 
-  isCollapsed = false;
+  private readonly isMobile = signal(this.mobileViewport?.matches ?? false);
+  private readonly mobileCollapsed = signal(true);
+  private desktopCollapsed = false;
+
+  get isCollapsed(): boolean {
+    return this.isMobile() ? this.mobileCollapsed() : this.desktopCollapsed;
+  }
   isRegistrationsOpen = false;
   isAccountingBooksOpen = false;
   isReportsOpen = false;
@@ -32,22 +43,36 @@ export class Sidebar implements AfterViewInit {
   @Output() newTransactionRequested = new EventEmitter<void>();
   @ViewChild('sidebarContent') private sidebarContent?: ElementRef<HTMLElement>;
 
+  constructor() {
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
+      if (this.isMobile() && !this.isCollapsed) this.toggleSidebar();
+    });
+  }
+
   ngAfterViewInit(): void {
     this.observeSidebarSize();
     this.scheduleScrollIndicatorUpdate();
   }
 
   toggleSidebar(): void {
-    this.isCollapsed = !this.isCollapsed;
+    const collapsed = !this.isCollapsed;
+    if (this.isMobile()) {
+      this.mobileCollapsed.set(collapsed);
+    } else {
+      this.desktopCollapsed = collapsed;
+      this.collapsedChange.emit(collapsed);
+    }
 
-    if (this.isCollapsed) {
+    if (collapsed) {
       this.isRegistrationsOpen = false;
       this.isAccountingBooksOpen = false;
       this.isReportsOpen = false;
       this.isAssetsOpen = false;
     }
 
-    this.collapsedChange.emit(this.isCollapsed);
     this.scheduleScrollIndicatorUpdate();
   }
 
@@ -104,6 +129,7 @@ export class Sidebar implements AfterViewInit {
   }
 
   requestNewTransaction(): void {
+    if (this.isMobile() && !this.isCollapsed) this.toggleSidebar();
     this.newTransactionRequested.emit();
   }
 
@@ -118,16 +144,12 @@ export class Sidebar implements AfterViewInit {
 
   @HostListener('window:resize')
   onWindowResize(): void {
+    this.isMobile.set(this.mobileViewport?.matches ?? false);
     this.scheduleScrollIndicatorUpdate();
   }
 
   private expandSidebar(): void {
-    if (!this.isCollapsed) {
-      return;
-    }
-
-    this.isCollapsed = false;
-    this.collapsedChange.emit(false);
+    if (this.isCollapsed) this.toggleSidebar();
   }
 
   private scheduleScrollIndicatorUpdate(): void {
