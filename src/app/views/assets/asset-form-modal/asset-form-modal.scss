@@ -1,0 +1,124 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/modal' as *;
+
+@include modal(44rem);
+
+fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.group {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba($azul-escuro, .12);
+}
+
+.group-title {
+    display: block;
+    margin-bottom: .6rem;
+    font-size: .95rem;
+}
+
+// Escolha entre "Deprecia" e "Não deprecia" como duas opções lado a lado
+.choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+
+    label {
+        display: flex;
+        gap: .65rem;
+        padding: .85rem 1rem;
+        cursor: pointer;
+        border: 1px solid rgba($azul-escuro, .22);
+        border-radius: .75rem;
+        transition: border-color .2s ease, background .2s ease;
+    }
+
+    label.is-selected {
+        background: #F3F8FB;
+        border-color: $azul-escuro;
+    }
+
+    input {
+        margin-top: .3rem;
+        accent-color: $azul-escuro;
+    }
+
+    span {
+        color: #5d7282;
+        font-size: .85rem;
+        line-height: 1.4;
+    }
+
+    strong {
+        display: block;
+        color: $cor-texto;
+        font-size: .95rem;
+        font-family: $titulo-font;
+        font-weight: 800;
+    }
+}
+
+.money-field {
+    position: relative;
+
+    span {
+        position: absolute;
+        top: 50%;
+        left: .85rem;
+        color: #5d7282;
+        font-size: .9rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .form-control {
+        padding-left: 2.4rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    cursor: pointer;
+
+    .form-check-input {
+        margin: 0;
+    }
+
+    .form-check-input:checked {
+        background-color: $azul-escuro;
+        border-color: $azul-escuro;
+    }
+}
+
+.locked-note {
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+    padding: .85rem 1rem;
+    color: #5d7282;
+    font-size: .9rem;
+    background: #F3F8FB;
+    border-radius: .75rem;
+}

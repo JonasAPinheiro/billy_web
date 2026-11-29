@@ -1,0 +1,48 @@
+<div class="legend" aria-hidden="true">
+    <span><i class="legend-line"></i>Contabilizado</span>
+    <span><i class="legend-line is-dashed"></i>Previsto</span>
+    <span><i class="legend-line is-residual"></i>Valor residual</span>
+</div>
+
+<div #plot class="plot" (mouseleave)="hovered.set(null)">
+    <svg [attr.width]="width()" [attr.height]="height" [attr.viewBox]="'0 0 ' + width() + ' ' + height" role="img"
+        aria-label="Curva do valor contábil do bem ao longo da vida útil" (mousemove)="onMove($event)">
+        @for (tick of ticks(); track tick.y) {
+            <line class="grid" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+            <text class="axis" [attr.x]="margin.left - 10" [attr.y]="tick.y" text-anchor="end" dominant-baseline="middle">{{ tick.label }}</text>
+        }
+        @for (label of yearLabels(); track label.x) {
+            <text class="axis" [attr.x]="label.x" [attr.y]="height - 8" text-anchor="middle">{{ label.text }}</text>
+        }
+
+        <line class="residual" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="residualY()" [attr.y2]="residualY()"></line>
+
+        @if (bookedArea()) {
+            <path class="area" [attr.d]="bookedArea()"></path>
+        }
+        <path class="line is-projected" [attr.d]="projectedPath()"></path>
+        <path class="line" [attr.d]="bookedPath()"></path>
+
+        @if (current(); as now) {
+            <line class="now-line" [attr.x1]="now.x" [attr.x2]="now.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom"></line>
+            <circle class="now-dot" [attr.cx]="now.x" [attr.cy]="now.y" r="5"></circle>
+        }
+
+        @if (tooltip(); as tip) {
+            <circle class="hover-dot" [attr.cx]="tip.point.x" [attr.cy]="tip.point.y" r="4.5"></circle>
+        }
+    </svg>
+
+    @if (tooltip(); as tip) {
+        <div class="tooltip" [class.is-flipped]="tip.flip" [style.left.px]="tip.point.x" role="status">
+            <strong>{{ tip.point.label }}</strong>
+            @if (tip.point.installment; as item) {
+                <span>Depreciação do mês <b>{{ money(item.valor) }}</b></span>
+                <span>Valor contábil <b>{{ money(item.valorContabilApos) }}</b></span>
+                <em>{{ item.situacao === 'CONTABILIZADA' ? 'Já lançada na contabilidade' : 'Prevista, ainda não lançada' }}</em>
+            } @else {
+                <span>Valor de aquisição <b>{{ money(acquisitionValue()) }}</b></span>
+            }
+        </div>
+    }
+</div>

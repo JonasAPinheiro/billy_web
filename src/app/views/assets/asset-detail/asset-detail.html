@@ -1,0 +1,162 @@
+<a routerLink="/app/assets" class="back-link">
+    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    Bens do ativo
+</a>
+
+@if (loading() && !asset()) {
+    <p class="muted mt-4" role="status">Carregando o bem…</p>
+} @else if (error()) {
+    <div class="notice-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()">Tentar de novo</button>
+    </div>
+} @else if (asset(); as asset) {
+    <header class="page-head detail-head">
+        <div>
+            <h1 class="page-title">{{ asset.nome }}</h1>
+            <p class="page-text">
+                Código {{ asset.codigo }}@if (asset.contaAtivo) {, conta {{ asset.contaAtivo.codigo }} {{ asset.contaAtivo.nome }}}.
+                @if (asset.status === 'BAIXADO') {
+                    <span class="status is-disposed">Baixado em {{ date(asset.baixa?.data) }}.</span>
+                } @else {
+                    <span class="status">Em uso.</span>
+                }
+            </p>
+        </div>
+        <div class="head-actions">
+            <button type="button" class="btn btn-outline-secondary btn-quiet" (click)="modal.set('edit')">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+            </button>
+            @if (asset.status === 'BAIXADO') {
+                <button type="button" class="btn btn-outline-secondary btn-quiet" (click)="modal.set('reverse')">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Estornar baixa
+                </button>
+            } @else {
+                <button type="button" class="btn btn-outline-danger btn-quiet" (click)="modal.set('dispose')">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Dar baixa
+                </button>
+            }
+        </div>
+    </header>
+
+    @if (notice()) {
+        <p class="notice-success" role="status"><i class="bi bi-check2" aria-hidden="true"></i> {{ notice() }}</p>
+    }
+
+    <dl class="figures" [class.is-loading]="loading()">
+        <div class="figure" style="--series: #3F8EBF">
+            <dt>Custo de aquisição</dt>
+            <dd class="figure-value">{{ money(asset.valorAquisicao) }}</dd>
+            <dd class="figure-note">Comprado em {{ date(asset.dataAquisicao) }}</dd>
+        </div>
+        <div class="figure" style="--series: #E8875B">
+            <dt>Depreciação acumulada</dt>
+            <dd class="figure-value">{{ money(asset.depreciacaoAcumulada) }}</dd>
+            <dd class="figure-note">
+                @if (used() !== null) { {{ percent(used()!) }} da vida útil } @else { Este bem não deprecia }
+            </dd>
+        </div>
+        <div class="figure is-main" style="--series: #083551">
+            <dt>Valor contábil</dt>
+            <dd class="figure-value">{{ money(asset.valorContabil) }}</dd>
+            <dd class="figure-note">Residual de {{ money(asset.valorResidual) }}</dd>
+        </div>
+        <div class="figure" style="--series: #8B6FC9">
+            <dt>Depreciação por mês</dt>
+            <dd class="figure-value">{{ asset.quotaMensal ? money(asset.quotaMensal) : '—' }}</dd>
+            <dd class="figure-note">
+                @if (asset.vidaUtilMeses) { Por {{ lifespan(asset.vidaUtilMeses) }} } @else { Sem vida útil definida }
+            </dd>
+        </div>
+    </dl>
+
+    @if (asset.baixa; as baixa) {
+        <section class="disposal" aria-labelledby="disposal-title">
+            <h2 id="disposal-title" class="section-title">Baixa</h2>
+            <p>
+                Baixado em {{ date(baixa.data) }} com {{ money(baixa.valor) }} recebidos.
+                @switch (baixa.resultado.tipo) {
+                    @case ('GANHO') { <span class="gain">Ganho de {{ money(baixa.resultado.valor) }}</span> em relação ao valor contábil. }
+                    @case ('PERDA') { <span class="loss">Perda de {{ money(baixa.resultado.valor) }}</span> em relação ao valor contábil. }
+                    @default { Sem ganho nem perda em relação ao valor contábil. }
+                }
+            </p>
+        </section>
+    }
+
+    @if (plan(); as plan) {
+        <section class="curve" aria-labelledby="curve-title">
+            <div class="curve-head">
+                <div>
+                    <h2 id="curve-title" class="section-title">Valor contábil ao longo do tempo</h2>
+                    <p class="section-text">
+                        {{ curveSummary() }}
+                    </p>
+                </div>
+                <a routerLink="/app/depreciation" class="link">Processar depreciação</a>
+            </div>
+            <app-book-value-chart
+                [acquisitionValue]="asset.valorAquisicao"
+                [residualValue]="asset.valorResidual"
+                [acquisitionDate]="asset.dataAquisicao"
+                [installments]="plan.parcelas"
+            ></app-book-value-chart>
+        </section>
+
+        <section class="schedule" aria-labelledby="schedule-title">
+            <h2 id="schedule-title" class="section-title">Cronograma de depreciação</h2>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mês</th>
+                            <th scope="col" class="num">Depreciação</th>
+                            <th scope="col" class="num">Acumulada</th>
+                            <th scope="col" class="num">Valor contábil</th>
+                            <th scope="col">Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (parcel of schedule(); track parcel.competencia) {
+                            <tr [class.is-projected]="parcel.situacao === 'PROJETADA'">
+                                <td>{{ shortPeriod(parcel.competencia) }}</td>
+                                <td class="num">{{ money(parcel.valor) }}</td>
+                                <td class="num">{{ money(parcel.depreciacaoAcumuladaApos) }}</td>
+                                <td class="num">{{ money(parcel.valorContabilApos) }}</td>
+                                <td>
+                                    @if (parcel.situacao === 'CONTABILIZADA') {
+                                        <span class="booked"><i class="bi bi-check2" aria-hidden="true"></i> Lançada</span>
+                                    } @else {
+                                        <span class="muted">Prevista</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (hiddenCount() > 0 || showFullSchedule()) {
+                <button type="button" class="btn btn-link link toggle" (click)="showFullSchedule.set(!showFullSchedule())">
+                    {{ showFullSchedule() ? 'Mostrar só os meses próximos' : 'Ver os ' + (plan.parcelas.length) + ' meses do cronograma' }}
+                </button>
+            }
+        </section>
+    } @else if (!asset.vidaUtilMeses) {
+        <p class="no-depreciation">
+            Este bem não deprecia, então o valor contábil fica igual ao custo de aquisição até a baixa.
+            Para depreciar, edite o bem e informe a vida útil.
+        </p>
+    }
+
+    @switch (modal()) {
+        @case ('edit') {
+            <app-asset-form-modal [asset]="asset" (closed)="modal.set(null)" (saved)="onSaved($event, 'Alterações salvas.')"></app-asset-form-modal>
+        }
+        @case ('dispose') {
+            <app-asset-disposal-modal [asset]="asset" mode="dispose" (closed)="modal.set(null)" (saved)="onSaved($event, 'Baixa registrada.')"></app-asset-disposal-modal>
+        }
+        @case ('reverse') {
+            <app-asset-disposal-modal [asset]="asset" mode="reverse" (closed)="modal.set(null)" (saved)="onSaved($event, 'Baixa estornada. O bem voltou a ficar em uso.')"></app-asset-disposal-modal>
+        }
+    }
+}

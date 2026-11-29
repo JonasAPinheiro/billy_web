@@ -14,6 +14,9 @@ import { LedgerBook } from './views/ledger-book/ledger-book';
 import { TrialBalance } from './views/trial-balance/trial-balance';
 import { BalanceSheet } from './views/balance-sheet/balance-sheet';
 import { IncomeStatement } from './views/income-statement/income-statement';
+import { Assets } from './views/assets/assets';
+import { AssetDetail } from './views/assets/asset-detail/asset-detail';
+import { Depreciation } from './views/depreciation/depreciation';
 
 export const routes: Routes = [
     { path: 'login', component: Login },
@@ -32,6 +35,9 @@ export const routes: Routes = [
             { path: 'trial-balance', component: TrialBalance },
             { path: 'balance-sheet', component: BalanceSheet },
             { path: 'income-statement', component: IncomeStatement },
+            { path: 'assets', component: Assets },
+            { path: 'assets/:id', component: AssetDetail },
+            { path: 'depreciation', component: Depreciation },
             { path: 'reports', component: Reports },
             { path: 'settings', component: Settings },
             { path: '', pathMatch: 'full', redirectTo: 'dashboard' }

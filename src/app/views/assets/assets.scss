@@ -1,0 +1,249 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/page' as *;
+
+@include page-base;
+
+.reconcile {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    margin: .9rem 0 0;
+    color: $positivo;
+    font-size: .9rem;
+}
+
+.reconcile.is-off {
+    color: $negativo;
+}
+
+// Filtros
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2.5rem 0 1rem;
+}
+
+.segmented {
+    display: inline-flex;
+    padding: .25rem;
+    background: $nevoa;
+    border-radius: .75rem;
+
+    button {
+        min-height: 2.25rem;
+        padding: 0 1rem;
+        color: $apagado;
+        background: transparent;
+        border: 0;
+        border-radius: .55rem;
+        transition: background .2s ease, color .2s ease;
+    }
+
+    button.is-active {
+        color: $tinta;
+        background: white;
+        box-shadow: 0 1px 2px rgba($tinta, .12);
+    }
+
+    button:focus-visible {
+        outline: 2px solid $ceu;
+    }
+}
+
+.search {
+    position: relative;
+    flex: 0 1 20rem;
+
+    i {
+        position: absolute;
+        top: 50%;
+        left: .9rem;
+        color: $apagado;
+        transform: translateY(-50%);
+    }
+
+    .form-control {
+        min-height: 2.6rem;
+        padding-left: 2.4rem;
+        border-color: rgba($azul-escuro, .25);
+        border-radius: .65rem;
+    }
+
+    .form-control:focus {
+        border-color: $ceu;
+        box-shadow: 0 0 0 .2rem rgba($ceu, .2);
+    }
+}
+
+// Tabela de bens
+.register {
+    background: rgba(white, .62);
+
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #{$tinta};
+        --bs-table-border-color: #{rgba($azul-escuro, .12)};
+    }
+
+    thead th {
+        padding: .9rem 1rem;
+        color: $azul;
+        font-weight: 700;
+        white-space: nowrap;
+        background: linear-gradient(180deg, transparent, rgba($ceu, .12));
+    }
+
+    tbody td {
+        padding: 1rem;
+    }
+}
+
+.row-link {
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.row-link:hover td {
+    background: rgba($ceu, .06);
+}
+
+.row-link:focus-visible {
+    outline: 2px solid $ceu;
+    outline-offset: -2px;
+}
+
+.asset-name {
+    display: block;
+}
+
+.asset-meta {
+    display: block;
+    margin-top: .15rem;
+    color: $apagado;
+    font-size: .85rem;
+}
+
+// Barra de vida útil consumida
+.life-col {
+    width: 11rem;
+    min-width: 9rem;
+}
+
+.asset-cell {
+    min-width: 13rem;
+}
+
+.life {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.life-track {
+    height: .45rem;
+    overflow: hidden;
+    background: $nevoa;
+    border-radius: .25rem;
+
+    span {
+        display: block;
+        height: 100%;
+        background: $despesa;
+        border-radius: .25rem;
+    }
+
+    span.is-done {
+        background: $apagado;
+    }
+}
+
+.life-text {
+    color: $apagado;
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+.status {
+    color: $positivo;
+    font-size: .9rem;
+}
+
+.status.is-disposed {
+    color: $apagado;
+}
+
+.empty-row {
+    padding: 2.5rem 1rem !important;
+    color: $apagado;
+    text-align: center;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1rem;
+    font-size: .9rem;
+}
+
+// Cadastro vazio
+.empty {
+    max-width: 34rem;
+    margin: 4rem auto 2rem;
+    text-align: center;
+}
+
+// Três barras de vida útil em tamanhos diferentes: o próprio símbolo da tela
+.empty-mark {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    width: 9rem;
+    margin: 0 auto 1.75rem;
+
+    span {
+        height: .5rem;
+        background: $nevoa;
+        border-radius: .25rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    span::after {
+        position: absolute;
+        inset: 0 auto 0 0;
+        content: '';
+        background: $despesa;
+        border-radius: .25rem;
+        opacity: .7;
+        transform-origin: left;
+        animation: fill 1s cubic-bezier(.33, 1, .68, 1) both;
+    }
+
+    span:nth-child(1)::after { width: 70%; }
+    span:nth-child(2)::after { width: 40%; animation-delay: .1s; background: $azul; }
+    span:nth-child(3)::after { width: 85%; animation-delay: .2s; background: $tinta; opacity: .45; }
+}
+
+.empty-title {
+    margin: 0 0 .75rem;
+    font-size: 1.5rem;
+    text-wrap: balance;
+}
+
+.empty-text {
+    margin: 0 0 1.75rem;
+    color: $apagado;
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+@keyframes fill {
+    from {
+        transform: scaleX(0);
+    }
+}

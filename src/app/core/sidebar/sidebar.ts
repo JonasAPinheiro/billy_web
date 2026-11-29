@@ -16,6 +16,7 @@ export class Sidebar implements AfterViewInit {
   isRegistrationsOpen = false;
   isAccountingBooksOpen = false;
   isReportsOpen = false;
+  isAssetsOpen = false;
   canScrollUp = false;
   canScrollDown = false;
 
@@ -34,6 +35,7 @@ export class Sidebar implements AfterViewInit {
       this.isRegistrationsOpen = false;
       this.isAccountingBooksOpen = false;
       this.isReportsOpen = false;
+      this.isAssetsOpen = false;
     }
 
     this.collapsedChange.emit(this.isCollapsed);
@@ -46,6 +48,7 @@ export class Sidebar implements AfterViewInit {
     if (this.isRegistrationsOpen) {
       this.isAccountingBooksOpen = false;
       this.isReportsOpen = false;
+      this.isAssetsOpen = false;
       this.expandSidebar();
     }
 
@@ -58,6 +61,7 @@ export class Sidebar implements AfterViewInit {
     if (this.isAccountingBooksOpen) {
       this.isRegistrationsOpen = false;
       this.isReportsOpen = false;
+      this.isAssetsOpen = false;
       this.expandSidebar();
     }
 
@@ -70,6 +74,20 @@ export class Sidebar implements AfterViewInit {
     if (this.isReportsOpen) {
       this.isRegistrationsOpen = false;
       this.isAccountingBooksOpen = false;
+      this.isAssetsOpen = false;
+      this.expandSidebar();
+    }
+
+    this.scheduleScrollIndicatorUpdate();
+  }
+
+  toggleAssets(): void {
+    this.isAssetsOpen = !this.isAssetsOpen;
+
+    if (this.isAssetsOpen) {
+      this.isRegistrationsOpen = false;
+      this.isAccountingBooksOpen = false;
+      this.isReportsOpen = false;
       this.expandSidebar();
     }
 

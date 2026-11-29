@@ -1,0 +1,106 @@
+@use '../../../../styles/variables' as *;
+@use '../../../../styles/page' as *;
+
+@include page-base;
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    margin-bottom: 1.25rem;
+    color: $azul;
+    font-size: .95rem;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.detail-head .page-title {
+    font-size: 1.75rem;
+}
+
+.head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.status {
+    color: $positivo;
+}
+
+.status.is-disposed {
+    color: $apagado;
+}
+
+.disposal {
+    margin-top: 2rem;
+
+    p {
+        margin: 0;
+    }
+
+    .gain {
+        color: $positivo;
+    }
+
+    .loss {
+        color: $negativo;
+    }
+}
+
+.curve {
+    margin-top: 2.5rem;
+    padding: 1.75rem 1.75rem 1.25rem;
+    background: $nevoa;
+    border-radius: 1.25rem;
+}
+
+.curve-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0 2rem;
+}
+
+.link {
+    color: $azul;
+    font-size: .95rem;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.schedule {
+    margin-top: 2.5rem;
+
+    .section-title {
+        margin-bottom: 1rem;
+    }
+}
+
+.is-projected td {
+    color: $apagado;
+}
+
+.booked {
+    color: $positivo;
+    font-size: .9rem;
+}
+
+.toggle {
+    margin-top: .5rem;
+    padding-left: 0;
+}
+
+.no-depreciation {
+    max-width: 40rem;
+    margin: 2.5rem 0 0;
+    color: $apagado;
+    line-height: 1.6;
+}

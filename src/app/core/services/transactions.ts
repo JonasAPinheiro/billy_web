@@ -21,6 +21,11 @@ export class TransactionsService {
   private readonly changes = new Subject<void>();
   readonly changed = this.changes.asObservable();
 
+  /** Para operações de outros módulos que criam lançamentos (ex.: depreciação, ativos). */
+  notifyChanged(): void {
+    this.changes.next();
+  }
+
   detail(id: string): Observable<AccountingTransaction> {
     return this.api
       .request((headers) =>

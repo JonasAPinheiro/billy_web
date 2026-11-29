@@ -1,0 +1,93 @@
+<div class="modal-backdrop-billy" (click)="close()">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="disposal-title" (click)="$event.stopPropagation()" (keydown.escape)="close()">
+        <div class="modal-scroll">
+            <header class="modal-head">
+                <div>
+                    <h2 id="disposal-title">{{ isReverse() ? 'Estornar baixa' : 'Dar baixa no bem' }}</h2>
+                    <p>{{ asset().codigo }} {{ asset().nome }}</p>
+                </div>
+                <button type="button" class="modal-close" aria-label="Fechar" [disabled]="saving()" (click)="close()">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form (ngSubmit)="submit()" novalidate>
+                <fieldset [disabled]="saving()">
+                    @if (isReverse()) {
+                        <p class="lead-text">
+                            O bem volta a ficar em uso e a contabilidade recebe um lançamento inverso ao da baixa.
+                            O lançamento original continua no livro diário.
+                        </p>
+                        @if (asset().baixa; as baixa) {
+                            <dl class="facts">
+                                <div><dt>Baixado em</dt><dd>{{ date(baixa.data) }}</dd></div>
+                                <div><dt>Valor recebido</dt><dd>{{ money(baixa.valor) }}</dd></div>
+                            </dl>
+                        }
+                        <label class="form-label" for="reverse-reason">Motivo</label>
+                        <textarea id="reverse-reason" name="motivo" class="form-control" rows="2" [(ngModel)]="motivo" placeholder="Opcional, ex.: venda cancelada"></textarea>
+                    } @else {
+                        <p class="lead-text">Use quando o bem foi vendido, descartado, roubado ou deixou de ser usado.</p>
+
+                        <dl class="facts">
+                            <div><dt>Valor contábil hoje</dt><dd>{{ money(asset().valorContabil) }}</dd></div>
+                            <div><dt>Depreciação acumulada</dt><dd>{{ money(asset().depreciacaoAcumulada) }}</dd></div>
+                        </dl>
+
+                        <div class="grid two">
+                            <div>
+                                <label class="form-label" for="disposal-date">Data da baixa</label>
+                                <input id="disposal-date" name="dataBaixa" type="date" class="form-control" [min]="asset().dataAquisicao" [(ngModel)]="dataBaixa" required>
+                            </div>
+                            <div>
+                                <label class="form-label" for="disposal-value">Valor recebido</label>
+                                <div class="money-field">
+                                    <span aria-hidden="true">R$</span>
+                                    <input id="disposal-value" class="form-control" inputmode="numeric" autocomplete="off" [value]="valorBaixa" (input)="valorBaixa = maskMoney($event)" placeholder="0,00" aria-describedby="value-hint">
+                                </div>
+                                <p id="value-hint" class="form-hint">Deixe vazio se o bem foi descartado sem venda.</p>
+                            </div>
+                        </div>
+
+                        @if (saleValue() > 0) {
+                            <div>
+                                <label class="form-label" for="disposal-account">Recebido em</label>
+                                <select id="disposal-account" name="contaContrapartidaId" class="form-select" [(ngModel)]="contaContrapartidaId">
+                                    <option value="" disabled>Escolha a conta que recebeu o dinheiro</option>
+                                    @for (account of counterpartOptions(); track account.id) {
+                                        <option [value]="account.id">{{ account.codigo }} {{ account.nome }}</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @let result = outcome();
+                        <p class="outcome" [class.is-gain]="result.kind === 'gain'" [class.is-loss]="result.kind === 'loss'" aria-live="polite">
+                            @switch (result.kind) {
+                                @case ('gain') { Ganho de {{ money(result.amount) }} na baixa: o valor recebido passa o valor contábil. }
+                                @case ('loss') { Perda de {{ money(result.amount) }} na baixa: o valor recebido fica abaixo do valor contábil. }
+                                @default { Sem ganho nem perda: o valor recebido é igual ao valor contábil. }
+                            }
+                        </p>
+                    }
+                </fieldset>
+
+                @if (error()) {
+                    <p class="modal-error" role="alert">{{ error() }}</p>
+                }
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-quiet" [disabled]="saving()" (click)="close()">Cancelar</button>
+                    <button type="submit" class="btn btn-quiet" [class.btn-danger]="!isReverse()" [class.btn-billy]="isReverse()" [disabled]="saving()">
+                        @if (saving()) {
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            {{ isReverse() ? 'Estornando' : 'Registrando baixa' }}
+                        } @else {
+                            {{ isReverse() ? 'Estornar baixa' : 'Registrar baixa' }}
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

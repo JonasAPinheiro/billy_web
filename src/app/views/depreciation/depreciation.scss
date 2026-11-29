@@ -1,0 +1,250 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/page' as *;
+@use '../../../styles/modal' as *;
+
+@include page-base;
+@include modal(32rem);
+
+// Escolha do mês
+.period-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+}
+
+.period-label {
+    display: block;
+    margin-bottom: .4rem;
+    font-size: .95rem;
+}
+
+.period-controls {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+
+    .form-control {
+        width: 13.5rem;
+        min-height: 2.6rem;
+        border-color: rgba($azul-escuro, .3);
+        border-radius: .6rem;
+    }
+
+    .form-control:focus {
+        border-color: $ceu;
+        box-shadow: 0 0 0 .2rem rgba($ceu, .2);
+    }
+}
+
+.step {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    color: $azul;
+    background: transparent;
+    border: 0;
+    border-radius: .6rem;
+    place-items: center;
+}
+
+.step:hover:not(:disabled) {
+    background: $nevoa;
+}
+
+.step:disabled {
+    opacity: .35;
+}
+
+.period-name {
+    margin: 0 0 .5rem;
+    font-family: $titulo-font;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.period-name::first-letter {
+    text-transform: uppercase;
+}
+
+// Prévia
+.preview {
+    margin-top: 1.75rem;
+}
+
+.preview-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    align-items: stretch;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+
+    .figures {
+        margin-top: 0;
+    }
+}
+
+.asset-link {
+    color: $tinta;
+    text-decoration: none;
+}
+
+.asset-link:hover {
+    color: $azul;
+    text-decoration: underline;
+}
+
+.asset-code {
+    display: block;
+    color: $apagado;
+    font-size: .85rem;
+}
+
+// O lançamento contábil previsto, como num livro diário
+.entry {
+    padding: 1.25rem 1.35rem;
+    background: $nevoa;
+    border-radius: 1rem;
+}
+
+.entry-title {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+}
+
+.entry-lines {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: .5rem;
+        font-size: .9rem;
+    }
+}
+
+.entry-side {
+    font-family: $titulo-font;
+    font-weight: 800;
+    color: $azul;
+}
+
+.entry-side.is-credit {
+    color: $despesa;
+}
+
+.entry-account {
+    min-width: 0;
+}
+
+.entry-value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.entry-note {
+    margin: 1rem 0 0;
+    color: $apagado;
+    font-size: .82rem;
+}
+
+.process-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+    margin-top: 1.75rem;
+    font-size: .9rem;
+}
+
+.process-error {
+    margin: 1.5rem 0 0;
+    color: $negativo;
+}
+
+// Estados sem prévia: mês já lançado ou nada a depreciar
+.state {
+    display: flex;
+    gap: 1rem;
+    max-width: 44rem;
+    padding: 1.5rem;
+    background: $nevoa;
+    border-radius: 1rem;
+
+    p {
+        margin: .35rem 0 .5rem;
+        color: $apagado;
+        line-height: 1.55;
+    }
+}
+
+.state-icon {
+    color: $apagado;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.state-icon.is-done {
+    color: $positivo;
+}
+
+.state-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.state-title::first-letter {
+    text-transform: uppercase;
+}
+
+.link {
+    color: $azul;
+    font-size: .95rem;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+// Histórico
+.history {
+    margin-top: 3.5rem;
+
+    .section-title {
+        margin-bottom: 1rem;
+    }
+
+    td:first-child::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.actions-col {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1rem;
+    font-size: .9rem;
+}
+
+@media (max-width: 1199.98px) {
+    .preview-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
