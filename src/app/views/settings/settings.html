@@ -1,173 +1,157 @@
-<div class="view-header">
-    <div>
-        <h1 class="h3 mb-2">Configurações</h1>
-        <p class="mb-0">Gerencie os dados da sua conta, da empresa e a sua senha de acesso.</p>
+<h1 class="page-title">Configurações</h1>
+
+<section class="identity" aria-label="Sua conta">
+    <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="identity-text">
+        <p class="identity-name">{{ profile()?.usuario?.nome }}</p>
+        <p class="identity-email">{{ profile()?.usuario?.email }}</p>
+        <p class="identity-meta">
+            Responsável por {{ profile()?.empresa?.nome }} desde {{ formatDate(profile()?.usuario?.criadoEm) }}.
+        </p>
     </div>
-</div>
+</section>
 
 @if (profileError()) {
-    <p class="text-danger mt-3 mb-0" role="alert">{{ profileError() }}</p>
+    <p class="load-error" role="alert">{{ profileError() }}</p>
 }
 
-<div class="settings-layout">
-    <aside class="profile-card" aria-label="Resumo da conta">
-        <div class="profile-avatar" aria-hidden="true">{{ initials() }}</div>
-        <h2 class="h5 profile-name">{{ profile()?.usuario?.nome }}</h2>
-        <p class="profile-email">{{ profile()?.usuario?.email }}</p>
-
-        <dl class="profile-details">
-            <div>
-                <dt><i class="bi bi-building" aria-hidden="true"></i> Empresa</dt>
-                <dd>{{ profile()?.empresa?.nome }}</dd>
-            </div>
-            <div>
-                <dt><i class="bi bi-calendar-check" aria-hidden="true"></i> Conta criada em</dt>
-                <dd>{{ formatDate(profile()?.usuario?.criadoEm) }}</dd>
-            </div>
-        </dl>
-    </aside>
-
-    <div class="settings-sections">
-        <section class="settings-section" aria-labelledby="account-title">
-            <header class="section-header">
-                <span class="section-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
-                <div>
-                    <h2 class="h5 mb-1" id="account-title">Dados pessoais</h2>
-                    <p class="mb-0">Usados para entrar no Billy.</p>
-                </div>
-            </header>
-
-            <div class="field-grid">
-                <div>
-                    <label class="form-label" for="userName">Nome</label>
+<div class="rows">
+    <section class="row" aria-labelledby="account-title">
+        <div class="row-intro">
+            <h2 id="account-title" class="row-title">Seus dados</h2>
+            <p>Nome e e-mail usados para entrar no Billy. Por enquanto não dá para alterá-los por aqui.</p>
+        </div>
+        <div class="row-body">
+            <div class="field-pair">
+                <div class="field">
+                    <label for="userName">Nome</label>
                     <input id="userName" type="text" class="form-control" [value]="profile()?.usuario?.nome ?? ''" readonly>
                 </div>
-                <div>
-                    <label class="form-label" for="userEmail">E-mail</label>
+                <div class="field">
+                    <label for="userEmail">E-mail</label>
                     <input id="userEmail" type="email" class="form-control" [value]="profile()?.usuario?.email ?? ''" readonly>
                 </div>
             </div>
-            <p class="section-note">
-                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                Nome e e-mail ainda não podem ser alterados pelo sistema.
-            </p>
-        </section>
+        </div>
+    </section>
 
-        <form class="settings-section" aria-labelledby="company-title" (submit)="saveCompany($event)">
-            <header class="section-header">
-                <span class="section-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
-                <div>
-                    <h2 class="h5 mb-1" id="company-title">Empresa</h2>
-                    <p class="mb-0">O nome que aparece nos relatórios contábeis.</p>
-                </div>
-            </header>
+    <form class="row" aria-labelledby="company-title" (submit)="saveCompany($event)">
+        <div class="row-intro">
+            <h2 id="company-title" class="row-title">Empresa</h2>
+            <p>O nome aparece no topo dos relatórios contábeis.</p>
+        </div>
+        <div class="row-body">
+            <div class="field">
+                <label for="companyName">Nome da empresa</label>
+                <input id="companyName" type="text" class="form-control" maxlength="150" autocomplete="organization"
+                    [value]="companyName()" (input)="onCompanyInput($event)" [disabled]="savingCompany()"
+                    [attr.aria-invalid]="!companyName().trim()" aria-describedby="companyFeedback" required>
+            </div>
 
-            <label class="form-label" for="companyName">Nome da empresa</label>
-            <input id="companyName" type="text" class="form-control" maxlength="150" autocomplete="organization"
-                [value]="companyName()" (input)="onCompanyInput($event)" [disabled]="savingCompany()" required>
-
-            <div class="section-footer">
-                <div class="feedback" aria-live="polite">
+            <div class="row-footer">
+                <p id="companyFeedback" class="feedback" aria-live="polite">
                     @if (companyError()) {
-                        <span class="text-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ companyError() }}</span>
+                        <span class="is-error">{{ companyError() }}</span>
                     } @else if (companySuccess()) {
-                        <span class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ companySuccess() }}</span>
+                        <span class="is-success"><i class="bi bi-check2" aria-hidden="true"></i> {{ companySuccess() }}</span>
                     } @else if (!companyName().trim()) {
-                        <span class="text-danger">Informe o nome da empresa.</span>
+                        <span class="is-error">Escreva o nome da empresa para salvar.</span>
                     }
-                </div>
-                <div class="section-actions">
-                    <button type="button" class="btn btn-outline-secondary" [disabled]="!companyChanged() || savingCompany()" (click)="resetCompany()">Cancelar</button>
+                </p>
+                <div class="actions">
+                    @if (companyChanged()) {
+                        <button type="button" class="btn btn-link link-button" [disabled]="savingCompany()" (click)="resetCompany()">Desfazer</button>
+                    }
                     <button type="submit" class="btn btn-primary primary-button" [disabled]="!companyChanged() || savingCompany()">
                         @if (savingCompany()) {
-                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Salvando...
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Salvando nome
                         } @else {
-                            Salvar alterações
+                            Salvar nome
                         }
                     </button>
                 </div>
             </div>
-        </form>
+        </div>
+    </form>
 
-        <form class="settings-section" aria-labelledby="password-title" (submit)="changePassword($event)">
-            <header class="section-header">
-                <span class="section-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
-                <div>
-                    <h2 class="h5 mb-1" id="password-title">Senha</h2>
-                    <p class="mb-0">Ao trocar a senha, os acessos em outros dispositivos são encerrados.</p>
-                </div>
-            </header>
-
+    <form class="row" aria-labelledby="password-title" (submit)="changePassword($event)">
+        <div class="row-intro">
+            <h2 id="password-title" class="row-title">Senha</h2>
+            <p>Depois da troca, quem estiver conectado em outro aparelho precisa entrar de novo. Você continua conectado aqui.</p>
+        </div>
+        <div class="row-body">
             <input type="text" class="visually-hidden" autocomplete="username" [value]="profile()?.usuario?.email ?? ''" tabindex="-1" aria-hidden="true" readonly>
 
-            <label class="form-label" for="currentPassword">Senha atual</label>
-            <div class="password-field">
-                <input id="currentPassword" class="form-control" autocomplete="current-password"
-                    [type]="visible().current ? 'text' : 'password'" [value]="currentPassword()"
-                    (input)="onPasswordInput('current', $event)" [disabled]="savingPassword()">
-                <button type="button" class="visibility-toggle" (click)="toggleVisibility('current')" [attr.aria-label]="visible().current ? 'Ocultar senha' : 'Mostrar senha'">
-                    <i class="bi" [class.bi-eye]="!visible().current" [class.bi-eye-slash]="visible().current" aria-hidden="true"></i>
-                </button>
+            <div class="field">
+                <label for="currentPassword">Senha atual</label>
+                <div class="password-field">
+                    <input id="currentPassword" class="form-control" autocomplete="current-password"
+                        [type]="visible().current ? 'text' : 'password'" [value]="currentPassword()"
+                        (input)="onPasswordInput('current', $event)" [disabled]="savingPassword()">
+                    <button type="button" class="reveal" (click)="toggleVisibility('current')" [attr.aria-label]="visible().current ? 'Esconder senha atual' : 'Mostrar senha atual'" [attr.aria-pressed]="visible().current">
+                        <i class="bi" [class.bi-eye]="!visible().current" [class.bi-eye-slash]="visible().current" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="field-grid mt-3">
-                <div>
-                    <label class="form-label" for="newPassword">Nova senha</label>
+            <div class="field-pair">
+                <div class="field">
+                    <label for="newPassword">Nova senha</label>
                     <div class="password-field">
-                        <input id="newPassword" class="form-control" autocomplete="new-password"
+                        <input id="newPassword" class="form-control" autocomplete="new-password" aria-describedby="passwordRules"
                             [type]="visible().next ? 'text' : 'password'" [value]="newPassword()"
                             (input)="onPasswordInput('next', $event)" [disabled]="savingPassword()">
-                        <button type="button" class="visibility-toggle" (click)="toggleVisibility('next')" [attr.aria-label]="visible().next ? 'Ocultar senha' : 'Mostrar senha'">
+                        <button type="button" class="reveal" (click)="toggleVisibility('next')" [attr.aria-label]="visible().next ? 'Esconder nova senha' : 'Mostrar nova senha'" [attr.aria-pressed]="visible().next">
                             <i class="bi" [class.bi-eye]="!visible().next" [class.bi-eye-slash]="visible().next" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
-                <div>
-                    <label class="form-label" for="confirmPassword">Confirmar nova senha</label>
+                <div class="field">
+                    <label for="confirmPassword">Repita a nova senha</label>
                     <div class="password-field">
-                        <input id="confirmPassword" class="form-control" autocomplete="new-password"
+                        <input id="confirmPassword" class="form-control" autocomplete="new-password" aria-describedby="passwordRules"
                             [type]="visible().confirm ? 'text' : 'password'" [value]="confirmPassword()"
                             (input)="onPasswordInput('confirm', $event)" [disabled]="savingPassword()">
-                        <button type="button" class="visibility-toggle" (click)="toggleVisibility('confirm')" [attr.aria-label]="visible().confirm ? 'Ocultar senha' : 'Mostrar senha'">
+                        <button type="button" class="reveal" (click)="toggleVisibility('confirm')" [attr.aria-label]="visible().confirm ? 'Esconder confirmação' : 'Mostrar confirmação'" [attr.aria-pressed]="visible().confirm">
                             <i class="bi" [class.bi-eye]="!visible().confirm" [class.bi-eye-slash]="visible().confirm" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <ul class="password-rules" aria-label="Requisitos da nova senha">
+            <ul id="passwordRules" class="rules">
                 <li [class.is-met]="passwordChecks().length">
-                    <i class="bi" [class.bi-check-circle-fill]="passwordChecks().length" [class.bi-circle]="!passwordChecks().length" aria-hidden="true"></i>
+                    <i class="bi" [class.bi-check2]="passwordChecks().length" [class.bi-dot]="!passwordChecks().length" aria-hidden="true"></i>
                     Pelo menos {{ minPassword }} caracteres
                 </li>
                 <li [class.is-met]="passwordChecks().matches">
-                    <i class="bi" [class.bi-check-circle-fill]="passwordChecks().matches" [class.bi-circle]="!passwordChecks().matches" aria-hidden="true"></i>
-                    As duas senhas são iguais
+                    <i class="bi" [class.bi-check2]="passwordChecks().matches" [class.bi-dot]="!passwordChecks().matches" aria-hidden="true"></i>
+                    As duas senhas novas são iguais
                 </li>
                 <li [class.is-met]="passwordChecks().different">
-                    <i class="bi" [class.bi-check-circle-fill]="passwordChecks().different" [class.bi-circle]="!passwordChecks().different" aria-hidden="true"></i>
+                    <i class="bi" [class.bi-check2]="passwordChecks().different" [class.bi-dot]="!passwordChecks().different" aria-hidden="true"></i>
                     Diferente da senha atual
                 </li>
             </ul>
 
-            <div class="section-footer">
-                <div class="feedback" aria-live="polite">
+            <div class="row-footer">
+                <p class="feedback" aria-live="polite">
                     @if (passwordError()) {
-                        <span class="text-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ passwordError() }}</span>
+                        <span class="is-error">{{ passwordError() }}</span>
                     } @else if (passwordSuccess()) {
-                        <span class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ passwordSuccess() }}</span>
+                        <span class="is-success"><i class="bi bi-check2" aria-hidden="true"></i> {{ passwordSuccess() }}</span>
                     }
-                </div>
-                <div class="section-actions">
+                </p>
+                <div class="actions">
                     <button type="submit" class="btn btn-primary primary-button" [disabled]="!canChangePassword()">
                         @if (savingPassword()) {
-                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Alterando...
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Trocando senha
                         } @else {
-                            Alterar senha
+                            Trocar senha
                         }
                     </button>
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
 </div>

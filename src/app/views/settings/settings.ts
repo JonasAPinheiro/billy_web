@@ -109,10 +109,10 @@ export class Settings implements OnInit {
         next: (empresa) => {
           this.profile.update((profile) => (profile ? { ...profile, empresa } : profile));
           this.companyName.set(empresa.nome);
-          this.companySuccess.set('Nome da empresa atualizado.');
+          this.companySuccess.set('Nome salvo.');
         },
         error: (failure: unknown) =>
-          this.companyError.set(apiErrorMessage(failure, 'Não foi possível salvar o nome da empresa.')),
+          this.companyError.set(apiErrorMessage(failure, 'O nome não foi salvo. Verifique a conexão e tente de novo.')),
       });
   }
 
@@ -148,13 +148,13 @@ export class Settings implements OnInit {
           this.currentPassword.set('');
           this.newPassword.set('');
           this.confirmPassword.set('');
-          this.passwordSuccess.set('Senha alterada. As sessões abertas em outros dispositivos foram encerradas.');
+          this.passwordSuccess.set('Senha trocada.');
         },
         error: (failure: unknown) =>
           this.passwordError.set(
             failure instanceof Error && !('code' in failure)
               ? failure.message
-              : apiErrorMessage(failure, 'Não foi possível alterar a senha.'),
+              : apiErrorMessage(failure, 'A senha não foi trocada. Verifique a conexão e tente de novo.'),
           ),
       });
   }
