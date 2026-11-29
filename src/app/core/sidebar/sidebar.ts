@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthenticationService } from '../services/authentication';
 
@@ -11,20 +11,23 @@ import { AuthenticationService } from '../services/authentication';
 export class Sidebar implements AfterViewInit {
   private readonly authentication = inject(AuthenticationService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   isCollapsed = false;
   isRegistrationsOpen = false;
   isAccountingBooksOpen = false;
   isReportsOpen = false;
   isAssetsOpen = false;
-  canScrollUp = false;
-  canScrollDown = false;
+  /** Signals: o app roda sem zone.js, então campos comuns alterados fora de eventos não atualizam a tela. */
+  readonly canScrollUp = signal(false);
+  readonly canScrollDown = signal(false);
 
   @Output() collapsedChange = new EventEmitter<boolean>();
   @Output() newTransactionRequested = new EventEmitter<void>();
   @ViewChild('sidebarContent') private sidebarContent?: ElementRef<HTMLElement>;
 
   ngAfterViewInit(): void {
+    this.observeSidebarSize();
     this.scheduleScrollIndicatorUpdate();
   }
 
@@ -122,7 +125,19 @@ export class Sidebar implements AfterViewInit {
   }
 
   private scheduleScrollIndicatorUpdate(): void {
-    window.setTimeout(() => this.updateScrollIndicators(), 400);
+    // Mede de novo depois das animações do menu (até .7s); o ResizeObserver cobre o meio do caminho.
+    window.setTimeout(() => this.updateScrollIndicators(), 750);
+  }
+
+  /** Recalcula os avisos sempre que o menu ou o conteúdo dele muda de tamanho (abrir grupos, recolher, redimensionar). */
+  private observeSidebarSize(): void {
+    const element = this.sidebarContent?.nativeElement;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(() => this.updateScrollIndicators());
+    observer.observe(element);
+    for (const child of Array.from(element.children)) observer.observe(child);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   private updateScrollIndicators(element = this.sidebarContent?.nativeElement): void {
@@ -130,7 +145,19 @@ export class Sidebar implements AfterViewInit {
       return;
     }
 
-    this.canScrollUp = element.scrollTop > 2;
-    this.canScrollDown = element.scrollTop + element.clientHeight < element.scrollHeight - 2;
+    // Compara o conteúdo de verdade (primeiro e último bloco do menu) com a área visível,
+    // ignorando o espaçamento interno: espaço vazio escondido não precisa de aviso.
+    const first = element.firstElementChild;
+    const last = element.lastElementChild;
+    if (!first || !last) return;
+
+    const box = element.getBoundingClientRect();
+    const visibleTop = box.top + element.clientTop;
+    const visibleBottom = visibleTop + element.clientHeight;
+    const hiddenAbove = visibleTop - first.getBoundingClientRect().top;
+    const hiddenBelow = last.getBoundingClientRect().bottom - visibleBottom;
+
+    this.canScrollUp.set(hiddenAbove > 2);
+    this.canScrollDown.set(hiddenBelow > 2);
   }
 }
