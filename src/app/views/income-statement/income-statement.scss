@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/report-filters';
 
 .income-table-wrapper {
-    overflow: hidden;
     background: rgba(white, .62);
 }
 
@@ -15,10 +15,8 @@
     background: linear-gradient(180deg, transparent, rgba($azul-claro, .12));
 }
 
-.income-table-wrapper thead th,
-.income-table-wrapper tbody td,
-.statement-section th {
-    padding: 1rem 1.25rem;
+.income-table-wrapper :is(th, td) {
+    padding: .75rem 1rem;
 }
 
 .income-table-wrapper thead th {
@@ -27,26 +25,30 @@
     background: transparent;
 }
 
-.income-table-wrapper th:last-child,
-.income-table-wrapper td:last-child {
+.income-table-wrapper thead th:not(:first-child),
+.income-table-wrapper td:not([colspan]) {
     text-align: right;
     white-space: nowrap;
 }
 
-.statement-section th {
-    color: $azul-escuro;
-    font-family: $titulo-font;
+.statement-section > * {
+    color: $cor-texto;
     font-size: .95rem;
+    font-weight: 700;
     background: rgba($azul-claro, .06);
 }
 
-.subtotal-row td {
-    color: #85919a;
+.statement-account th {
+    padding-left: 1.75rem;
+    font-weight: 400;
+}
+
+.subtotal-row > * {
+    color: $cor-texto;
     font-weight: 700;
 }
 
-.net-result-row td {
-    color: $azul-escuro;
-    background: linear-gradient(180deg, rgba($azul-claro, .12), transparent);
+.net-result-row > * {
+    background: rgba($azul-claro, .14);
     border-bottom: 0;
 }

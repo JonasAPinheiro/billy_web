@@ -1,21 +1,60 @@
-<h1 class="h3 mb-4">Demonstrativo do resultado</h1>
+<h1 class="h3 mb-4">Demonstração do resultado (DRE)</h1>
 
-<div class="table-responsive income-table-wrapper">
-    <table class="table align-middle mb-0">
-        <thead>
-            <tr><th scope="col">Conta</th><th scope="col">Valor</th></tr>
-        </thead>
-        <tbody>
-            <tr class="statement-section"><th colspan="2" scope="rowgroup">Receitas</th></tr>
-            <tr><td>3.1.1 - Receita de serviços</td><td>R$ 12.000,00</td></tr>
-            <tr class="subtotal-row"><td>Total das receitas</td><td>R$ 12.000,00</td></tr>
+<form class="report-filters" aria-label="Filtros da DRE" (ngSubmit)="query.apply(filters)" novalidate>
+    <div>
+        <label for="income-start" class="form-label">Data inicial</label>
+        <input id="income-start" name="start" type="date" class="form-control" [(ngModel)]="filters.dataInicio" required>
+    </div>
+    <div>
+        <label for="income-end" class="form-label">Data final</label>
+        <input id="income-end" name="end" type="date" class="form-control" [(ngModel)]="filters.dataFim" required>
+    </div>
+    <div class="report-filter-actions">
+        <div class="form-check mb-0">
+            <input id="income-closing" name="includeClosing" type="checkbox" class="form-check-input" [(ngModel)]="filters.incluirEncerramento">
+            <label for="income-closing" class="form-check-label">Incluir encerramentos</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+    @if (query.filterError()) {
+        <p class="report-filter-error text-danger mb-0" role="alert">{{ query.filterError() }}</p>
+    }
+</form>
 
-            <tr class="statement-section"><th colspan="2" scope="rowgroup">Despesas</th></tr>
-            <tr><td>4.1.1 - Despesas administrativas</td><td>R$ 2.500,00</td></tr>
-            <tr><td>4.1.2 - Despesas comerciais</td><td>R$ 1.000,00</td></tr>
-            <tr class="subtotal-row"><td>Total das despesas</td><td>R$ 3.500,00</td></tr>
-
-            <tr class="net-result-row"><td><strong>Lucro líquido do período</strong></td><td><strong>R$ 8.500,00</strong></td></tr>
-        </tbody>
-    </table>
-</div>
+@if (query.loading()) {
+    <p role="status">Carregando a DRE...</p>
+} @else if (query.error()) {
+    <p class="text-danger" role="alert">{{ query.error() }}</p>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="query.load()">Tentar novamente</button>
+} @else if (query.report(); as report) {
+    <p class="small text-body-secondary">{{ dateText(report.periodo.dataInicio) }} a {{ dateText(report.periodo.dataFim) }}</p>
+    <div class="table-responsive income-table-wrapper">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Linha da DRE</th><th scope="col">Valor</th><th scope="col">% da receita líquida</th></tr>
+            </thead>
+            <tbody>
+                @for (line of report.linhas; track line.codigo) {
+                    <tr [class.statement-section]="line.tipo === 'GRUPO'"
+                        [class.subtotal-row]="line.tipo === 'SUBTOTAL'"
+                        [class.net-result-row]="line.codigo === 'RESULTADO_LIQUIDO'">
+                        <th scope="row">{{ line.codigo === 'RESULTADO_LIQUIDO' ? resultLabels[report.tipoResultado] : line.descricao }}</th>
+                        <td>{{ money(line.valor) }}</td>
+                        <td>{{ percent(line.percentualReceitaLiquida) }}</td>
+                    </tr>
+                    @if (line.tipo === 'GRUPO') {
+                        @for (account of line.contas; track account.codigo) {
+                            <tr class="statement-account">
+                                <th scope="row">{{ account.codigo }} · {{ account.nome }}</th>
+                                <td>{{ money(account.valor) }}</td>
+                                <td>—</td>
+                            </tr>
+                        }
+                    }
+                } @empty {
+                    <tr><td colspan="3" class="text-center text-body-secondary">Nenhum resultado para o período selecionado.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

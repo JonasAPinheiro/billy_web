@@ -1,0 +1,35 @@
+<app-inventory-dialog [title]="title()" (closed)="closed.emit()">
+    @if (movement().produto; as product) {
+        <p class="small text-body-secondary">{{ product.codigo }} · {{ product.nome }} · {{ dateText(movement().data) }}</p>
+    }
+    @if (loading()) {
+        <p role="status">Carregando lançamentos vinculados...</p>
+    } @else if (error()) {
+        <p class="text-danger" role="alert">{{ error() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()">Tentar novamente</button>
+    } @else {
+        @for (entry of entries(); track entry.id) {
+            <section class="border rounded-3 p-3 mb-3">
+                <h3 class="h6 mb-1">Lançamento {{ entry.numero }} · {{ dateText(entry.data) }}</h3>
+                <p class="small text-body-secondary mb-2">{{ entry.historico }} @if (entry.estornado) { · Estornado }</p>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th scope="col">Conta</th><th scope="col">Partida</th><th scope="col" class="text-end">Valor</th></tr></thead>
+                        <tbody>
+                            @for (line of entry.partidas; track line.id) {
+                                <tr>
+                                    <td>{{ line.contaCodigo }} · {{ line.contaNome }}</td>
+                                    <td>{{ line.tipo === 'DEBITO' ? 'Débito' : 'Crédito' }}</td>
+                                    <td class="text-end text-nowrap">{{ money(line.valor) }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        } @empty {
+            <p class="text-body-secondary">A movimentação não possui lançamentos contábeis vinculados.</p>
+        }
+    }
+    <div class="d-flex justify-content-end mt-3"><button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Fechar</button></div>
+</app-inventory-dialog>

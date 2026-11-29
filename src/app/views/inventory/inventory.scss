@@ -1,0 +1,104 @@
+@use '../../../styles/variables' as *;
+
+.inventory-header,
+.inventory-actions,
+.inventory-filters,
+.inventory-pager {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.inventory-header {
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.inventory-actions {
+    gap: .5rem;
+    align-items: center;
+}
+
+.inventory-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba($azul-escuro, .25);
+}
+
+.inventory-tab {
+    padding: .6rem .375rem;
+    font: inherit;
+    color: $cor-texto;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+
+    i { margin-right: .25rem; }
+
+    &.is-current {
+        font-weight: 700;
+        border-bottom-color: $azul-escuro;
+    }
+}
+
+.inventory-filters {
+    align-items: flex-end;
+    gap: .75rem 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: rgba($azul-claro, .09);
+    border: 1px solid rgba($azul-escuro, .18);
+    border-radius: .9rem;
+}
+
+.inventory-filters-light { background: transparent; border: 0; padding-inline: 0; }
+.filter-search { flex: 1 1 13rem; max-width: 23rem; min-width: 0; }
+
+.inventory-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+
+.stock-metric {
+    display: grid;
+    align-content: start;
+    gap: .25rem;
+    padding: 1rem;
+    color: $cor-texto;
+    border: 1px solid rgba($azul-escuro, .2);
+    border-radius: .85rem;
+
+    span, small { color: var(--bs-secondary-color); }
+    strong { font-size: 1.125rem; overflow-wrap: anywhere; }
+}
+
+.inventory-table {
+    --bs-table-color: #{$cor-texto};
+    --bs-table-border-color: #{rgba($azul-escuro, .16)};
+
+    thead th { background: rgba($azul-claro, .1); white-space: nowrap; }
+    :is(th, td) { padding: .7rem .8rem; }
+    tbody th { min-width: 9rem; font-weight: 600; }
+}
+
+.stock-code {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .8125rem;
+    font-weight: 400;
+}
+
+.stock-low {
+    display: block;
+    margin-top: .15rem;
+    color: #8a4c0b;
+    font-size: .8125rem;
+}
+
+.inventory-empty { text-align: center; color: var(--bs-secondary-color); }
+.inventory-pager { justify-content: flex-end; gap: .5rem; align-items: center; margin-top: 1rem; }

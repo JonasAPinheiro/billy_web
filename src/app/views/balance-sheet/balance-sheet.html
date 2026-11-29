@@ -1,42 +1,89 @@
 <h1 class="h3 mb-4">Balanço patrimonial</h1>
 
-<div class="balance-sheet-grid">
-    <section class="financial-section">
-        <h2 class="financial-section-title">Ativo</h2>
+<form class="report-filters" aria-label="Filtros do balanço patrimonial" (ngSubmit)="query.apply(filters)" novalidate>
+    <div>
+        <label for="balance-date" class="form-label">Data-base</label>
+        <input id="balance-date" name="baseDate" type="date" class="form-control" [(ngModel)]="filters.dataBase" required>
+    </div>
+    <div class="report-filter-actions">
+        <div class="form-check mb-0">
+            <input id="balance-zero" name="includeZero" type="checkbox" class="form-check-input" [(ngModel)]="filters.incluirZerados">
+            <label for="balance-zero" class="form-check-label">Incluir contas zeradas</label>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+    @if (query.filterError()) {
+        <p class="report-filter-error text-danger mb-0" role="alert">{{ query.filterError() }}</p>
+    }
+</form>
 
-        <h3 class="financial-subtitle">Ativo circulante</h3>
-        <table class="table financial-table"><tbody>
-            <tr><td>1.1.1 - Caixa</td><td>R$ 100,01</td></tr>
-            <tr class="subtotal-row"><td>Total do ativo circulante</td><td>R$ 100,01</td></tr>
-        </tbody></table>
+@if (query.loading()) {
+    <p role="status">Carregando o balanço patrimonial...</p>
+} @else if (query.error()) {
+    <p class="text-danger" role="alert">{{ query.error() }}</p>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="query.load()">Tentar novamente</button>
+} @else if (query.report(); as report) {
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+        <p class="small text-body-secondary mb-0">Posição em {{ dateText(report.dataBase) }}</p>
+        <p class="small mb-0" [class.text-success]="report.conferido" [class.text-danger]="!report.conferido">
+            {{ report.conferido ? 'Balanço conferido' : 'O ativo diverge do total do passivo e patrimônio líquido' }}
+        </p>
+    </div>
 
-        <h3 class="financial-subtitle">Ativo não circulante</h3>
-        <h4 class="financial-category">Imobilizado</h4>
-        <table class="table financial-table"><tbody>
-            <tr><td>1.2.4 - Máquinas e equipamentos</td><td>R$ 5.000,00</td></tr>
-            <tr class="subtotal-row"><td>Total do ativo não circulante</td><td>R$ 5.000,00</td></tr>
-        </tbody></table>
+    <div class="balance-sheet-grid">
+        <section class="financial-section" aria-labelledby="balance-assets-title">
+            <h2 id="balance-assets-title" class="h5 financial-section-title">Ativo</h2>
+            @for (group of report.ativo.grupos; track group.codigo) {
+                <h3 class="financial-subtitle">{{ group.nome }}</h3>
+                <ng-container [ngTemplateOutlet]="accountTable" [ngTemplateOutletContext]="{ $implicit: group.contas, total: group.total, label: 'Total do grupo' }"></ng-container>
+            } @empty {
+                <p class="small text-body-secondary">Nenhuma conta do ativo para a data-base.</p>
+            }
+            <div class="section-total"><span>Total do ativo</span><strong>{{ money(report.ativo.total) }}</strong></div>
+        </section>
 
-        <div class="section-total"><span>Total do ativo</span><strong>R$ 5.100,01</strong></div>
-    </section>
+        <section class="financial-section" aria-labelledby="balance-liabilities-title">
+            <h2 id="balance-liabilities-title" class="h5 financial-section-title">Passivo e patrimônio líquido</h2>
 
-    <section class="financial-section">
-        <h2 class="financial-section-title">Passivo e patrimônio líquido</h2>
+            <h3 class="financial-subtitle">Passivo</h3>
+            @for (group of report.passivo.grupos; track group.codigo) {
+                <h4 class="financial-category">{{ group.nome }}</h4>
+                <ng-container [ngTemplateOutlet]="accountTable" [ngTemplateOutletContext]="{ $implicit: group.contas, total: group.total, label: 'Total do grupo' }"></ng-container>
+            } @empty {
+                <p class="small text-body-secondary">Nenhuma conta do passivo para a data-base.</p>
+            }
+            <div class="section-total"><span>Total do passivo</span><strong>{{ money(report.passivo.total) }}</strong></div>
 
-        <h3 class="financial-subtitle">Passivo</h3>
-        <h4 class="financial-category">Passivo circulante</h4>
-        <table class="table financial-table"><tbody>
-            <tr><td>2.1.1 - Fornecedores</td><td>R$ 1.000,00</td></tr>
-            <tr class="subtotal-row"><td>Total do passivo circulante</td><td>R$ 1.000,00</td></tr>
-            <tr class="subtotal-row"><td>Total de passivos</td><td>R$ 1.000,00</td></tr>
-        </tbody></table>
+            <h3 class="financial-subtitle">Patrimônio líquido</h3>
+            <ng-container [ngTemplateOutlet]="accountTable" [ngTemplateOutletContext]="{ $implicit: report.patrimonioLiquido.contas, total: report.patrimonioLiquido.total, label: 'Total do patrimônio líquido' }"></ng-container>
 
-        <h3 class="financial-subtitle">Patrimônio líquido</h3>
-        <table class="table financial-table"><tbody>
-            <tr><td>2.4.1 - Capital social</td><td>R$ 4.100,01</td></tr>
-            <tr class="subtotal-row"><td>Total do patrimônio líquido</td><td>R$ 4.100,01</td></tr>
-        </tbody></table>
+            <div class="section-total">
+                <span>Total do passivo e patrimônio líquido</span>
+                <strong>{{ money(report.totalPassivoMaisPatrimonioLiquido) }}</strong>
+            </div>
+        </section>
+    </div>
+}
 
-        <div class="section-total"><span>Total do passivo + patrimônio líquido</span><strong>R$ 5.100,01</strong></div>
-    </section>
-</div>
+<ng-template #accountTable let-accounts let-total="total" let-label="label">
+    <table class="table financial-table">
+        <tbody>
+            @for (account of accounts; track account.contaId ?? account.nome) {
+                <tr>
+                    <th scope="row">
+                        {{ account.codigo ? account.codigo + ' · ' : '' }}{{ account.nome }}
+                        @if (account.redutora) {
+                            <span class="small text-body-secondary"> (redutora)</span>
+                        }
+                    </th>
+                    <td>{{ money(account.valor) }}</td>
+                </tr>
+            } @empty {
+                <tr><td colspan="2" class="small text-body-secondary">Nenhuma conta para a data-base.</td></tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="subtotal-row"><th scope="row">{{ label }}</th><td>{{ money(total) }}</td></tr>
+        </tfoot>
+    </table>
+</ng-template>
