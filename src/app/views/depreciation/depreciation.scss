@@ -3,7 +3,7 @@
 @use '../../../styles/modal' as *;
 
 @include page-base;
-@include modal(32rem);
+@include modal(32rem, $with-buttons: false);
 
 // Escolha do mês
 .period-bar {

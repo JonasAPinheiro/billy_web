@@ -3,7 +3,8 @@
 
 // Base dos modais das telas de ativos: fundo desfocado, cartão branco,
 // cabeçalho com título e botão de fechar, ações alinhadas à direita.
-@mixin modal($width: 36rem) {
+// $with-buttons: false quando a página já inclui page-base, que define os mesmos botões.
+@mixin modal($width: 36rem, $with-buttons: true) {
     .modal-backdrop-billy {
         position: fixed;
         z-index: 1050;
@@ -104,26 +105,28 @@
         font-size: .85rem;
     }
 
-    .btn-billy {
-        --bs-btn-color: white;
-        --bs-btn-bg: #{$azul-escuro};
-        --bs-btn-border-color: #{$azul-escuro};
-        --bs-btn-hover-color: white;
-        --bs-btn-hover-bg: #357CA8;
-        --bs-btn-hover-border-color: #357CA8;
-        --bs-btn-active-bg: #2F6F96;
-        --bs-btn-active-border-color: #2F6F96;
-        --bs-btn-disabled-bg: #{rgba($azul-escuro, .4)};
-        --bs-btn-disabled-border-color: transparent;
-        min-height: 2.75rem;
-        padding-inline: 1.25rem;
-        border-radius: .6rem;
-    }
+    @if $with-buttons {
+        .btn-billy {
+            --bs-btn-color: white;
+            --bs-btn-bg: #{$azul-escuro};
+            --bs-btn-border-color: #{$azul-escuro};
+            --bs-btn-hover-color: white;
+            --bs-btn-hover-bg: #357CA8;
+            --bs-btn-hover-border-color: #357CA8;
+            --bs-btn-active-bg: #2F6F96;
+            --bs-btn-active-border-color: #2F6F96;
+            --bs-btn-disabled-bg: #{rgba($azul-escuro, .4)};
+            --bs-btn-disabled-border-color: transparent;
+            min-height: 2.75rem;
+            padding-inline: 1.25rem;
+            border-radius: .6rem;
+        }
 
-    .btn-quiet {
-        min-height: 2.75rem;
-        padding-inline: 1.1rem;
-        border-radius: .6rem;
+        .btn-quiet {
+            min-height: 2.75rem;
+            padding-inline: 1.1rem;
+            border-radius: .6rem;
+        }
     }
 
     @keyframes modal-enter {
