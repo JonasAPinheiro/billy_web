@@ -40,13 +40,14 @@
                 @if (isEntry) {
                     <div class="col-sm-6">
                         <label for="movement-cost" class="form-label">Custo unitário (R$)</label>
-                        <input id="movement-cost" name="cost" class="form-control" inputmode="decimal" [(ngModel)]="unitCost" placeholder="0,0000" required>
+                        <input id="movement-cost" name="cost" class="form-control" inputmode="numeric" autocomplete="off"
+                            [value]="unitCost" (input)="unitCost = maskMoney($event, true, 12)" placeholder="0,00" required>
                     </div>
                 } @else if (type === 'VENDA') {
                     <div class="col-sm-6">
                         <label for="movement-price" class="form-label">Preço unitário de venda (R$)</label>
-                        <input id="movement-price" name="price" class="form-control" inputmode="decimal" [(ngModel)]="unitPrice"
-                            [placeholder]="salePricePlaceholder">
+                        <input id="movement-price" name="price" class="form-control" inputmode="numeric" autocomplete="off"
+                            [value]="unitPrice" (input)="unitPrice = maskMoney($event, true, 12)" [placeholder]="salePricePlaceholder">
                     </div>
                 }
                 <div class="col-12">

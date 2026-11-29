@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { maskMoneyInput, moneyToInput } from '../../core/accounting/money-input';
+import { maskMoneyInput, moneyToInput, parseMoneyInput } from '../../core/accounting/money-input';
 import { apiErrorMessage } from '../../core/models/api-response';
 import { StockProduct } from '../../core/models/inventory';
 import { InventoryService } from '../../core/services/inventory';
@@ -74,7 +74,7 @@ export class ProductEditor implements OnInit {
       return;
     }
 
-    const precoVenda = stockDecimal(this.salePrice.replaceAll('.', ''), 13, 2);
+    const precoVenda = parseMoneyInput(this.salePrice);
     const estoqueMinimo = stockDecimal(this.minimum, 12, 3);
     if (!estoqueMinimo || (this.salePrice.trim() && !precoVenda)) {
       this.error.set(

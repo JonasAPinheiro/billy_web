@@ -170,7 +170,7 @@ describe('Controle de estoque', () => {
   });
 
   it('creates a product and accepts catalog updates without posting a stock movement', async () => {
-    const createdProduct = { ...product, unidade: 'KG', precoVenda: '1234.56' };
+    const createdProduct = { ...product, unidade: 'KG', precoVenda: '1234.569' };
     expectGet(positionUrl).flush(ok(position));
     click('Novo produto');
     await fixture.whenStable();
@@ -181,6 +181,8 @@ describe('Controle de estoque', () => {
     setField('#product-unit', createdProduct.unidade);
     setField('#product-price', '123456');
     expect(element.querySelector<HTMLInputElement>('#product-price')?.value).toBe('1.234,56');
+    pasteMoney('#product-price', 'R$ 1.234,569');
+    expect(element.querySelector<HTMLInputElement>('#product-price')?.value).toBe('1.234,56');
     setField('#product-minimum', '10,125');
     submitDialog();
     const create = http.expectOne({ method: 'POST', url: productsUrl });
@@ -188,7 +190,7 @@ describe('Controle de estoque', () => {
       codigo: product.codigo,
       nome: product.nome,
       unidade: createdProduct.unidade,
-      precoVenda: createdProduct.precoVenda,
+      precoVenda: '1234.56',
       estoqueMinimo: '10.125',
     });
     create.flush(ok(createdProduct), { status: 201, statusText: 'Created' });
@@ -196,6 +198,7 @@ describe('Controle de estoque', () => {
     expectGet(positionUrl).flush(ok(position));
     fixture.detectChanges();
     expect(element.textContent).toContain('MERC-001 salvo');
+    expect(element.querySelector('tbody')?.textContent).toMatch(/R\$\s+1\.234,56(?!\d)/);
 
     element.querySelector<HTMLButtonElement>('button[aria-label="Editar Camiseta"]')!.click();
     fixture.detectChanges();
@@ -208,9 +211,9 @@ describe('Controle de estoque', () => {
     expect(update.request.body.ativo).toBe(false);
     expect(update.request.body.nome).toBe('Camiseta básica');
     expect(update.request.body.unidade).toBe(createdProduct.unidade);
-    expect(update.request.body.precoVenda).toBe(createdProduct.precoVenda);
+    expect(update.request.body.precoVenda).toBe('1234.56');
     http.expectNone({ method: 'POST', url: movementsUrl });
-    const updated = { ...createdProduct, nome: 'Camiseta básica', ativo: false };
+    const updated = { ...createdProduct, nome: 'Camiseta básica', precoVenda: '1234.56', ativo: false };
     update.flush(ok(updated));
     expectGet(productsUrl).flush(ok([updated]));
     expectGet(positionUrl).flush(ok(position));
@@ -282,12 +285,51 @@ describe('Controle de estoque', () => {
     expect(Array.from(unit.options, (option) => option.value)).toContain('L');
   });
 
-  it('posts a sale with the catalog price and displays both accounting entries from the backend', async () => {
+  it.each([
+    { type: 'COMPRA', fieldId: '#movement-cost', payloadKey: 'custoUnitario' },
+    { type: 'VENDA', fieldId: '#movement-price', payloadKey: 'precoUnitario' },
+  ])('masks and truncates the unit value entered for $type', async ({ type, fieldId, payloadKey }) => {
+    expectGet(positionUrl).flush(ok(position));
+    click('Nova movimentação');
+    expectGet(productsUrl).flush(ok([product]));
+    expectGet(`${base}/contas`).flush(ok([movement.contaContrapartida]));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    setField('#movement-type', type);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    setField('#movement-product', product.id);
+    setField('#movement-quantity', '2,125');
+    setField('#movement-account', 'caixa');
+
+    const field = element.querySelector<HTMLInputElement>(fieldId)!;
+    setField(fieldId, '57');
+    field.value += '9';
+    field.dispatchEvent(new InputEvent('input', { inputType: 'insertText', bubbles: true }));
+    expect(field.value).toBe('5,79');
+    pasteMoney(fieldId, 'R$ 1.234,569');
+    expect(field.value).toBe('1.234,56');
+    submitDialog();
+
+    const post = http.expectOne({ method: 'POST', url: movementsUrl });
+    expect(post.request.body).toMatchObject({ tipo: type, quantidade: '2.125', [payloadKey]: '1234.56' });
+    post.flush(ok({ movimentacao: { ...movement, tipo: type }, lancamentos: [] }));
+    expectGet(positionUrl).flush(ok(position));
+    expectGet(movementsUrl).flush(ok([]));
+    expectGet(productsUrl).flush(ok([product]));
+  });
+
+  it.each([
+    { catalogPrice: '100.00', override: {} },
+    { catalogPrice: '100.009', override: { precoUnitario: '100.00' } },
+  ])('posts a sale with catalog price $catalogPrice and shows both accounting entries', async ({ catalogPrice, override }) => {
+    const catalogProduct = { ...product, precoVenda: catalogPrice };
     expectGet(positionUrl).flush(ok(position));
     click('Nova movimentação');
     const products = expectGet(productsUrl);
     expect(products.request.params.get('ativo')).toBe('true');
-    products.flush(ok([product]));
+    products.flush(ok([catalogProduct]));
     expectGet(`${base}/contas`).flush(ok([movement.contaContrapartida]));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -304,6 +346,9 @@ describe('Controle de estoque', () => {
     expect(element.querySelector('[role="dialog"]')?.textContent).toContain(
       'Custo da mercadoria vendida',
     );
+    expect(element.querySelector<HTMLInputElement>('#movement-price')?.placeholder).toMatch(
+      /R\$\s+100,00$/,
+    );
     submitDialog();
 
     const post = http.expectOne({ method: 'POST', url: movementsUrl });
@@ -315,6 +360,7 @@ describe('Controle de estoque', () => {
       contaContrapartidaId: 'caixa',
       documento: 'NF 20',
       observacao: null,
+      ...override,
     });
     const costEntry = { ...journalEntry, id: 'l-2', numero: '000022', historico: 'CMV' };
     post.flush(ok({ movimentacao: movement, lancamentos: [journalEntry, costEntry] }), {
@@ -324,7 +370,7 @@ describe('Controle de estoque', () => {
     http.expectNone({ method: 'POST', url: `${base}/lancamentos` });
     expectGet(positionUrl).flush(ok(position));
     expectGet(movementsUrl).flush(ok([movement]));
-    expectGet(productsUrl).flush(ok([product]));
+    expectGet(productsUrl).flush(ok([catalogProduct]));
     fixture.detectChanges();
     expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Lançamento 000021');
     expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Lançamento 000022');
@@ -400,6 +446,12 @@ describe('Controle de estoque', () => {
     field.dispatchEvent(
       new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
     );
+  }
+
+  function pasteMoney(selector: string, value: string): void {
+    const field = element.querySelector<HTMLInputElement>(selector)!;
+    field.value = value;
+    field.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
   }
 
   function submitDialog(): void {

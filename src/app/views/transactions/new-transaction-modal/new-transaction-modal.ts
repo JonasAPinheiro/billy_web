@@ -147,11 +147,7 @@ export class NewTransactionModal implements OnInit {
 
   pasteAmount(entry: EntryDraft, field: HTMLInputElement, event: ClipboardEvent): void {
     event.preventDefault();
-    const value =
-      event.clipboardData
-        ?.getData('text')
-        .trim()
-        .replace(/^R\$\s*/, '') ?? '';
+    const value = event.clipboardData?.getData('text') ?? '';
     const amount = parseEntryAmount(value);
     if (amount) {
       entry.valor = amount.decimal;

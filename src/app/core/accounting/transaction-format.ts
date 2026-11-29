@@ -1,4 +1,5 @@
 import { AccountingTransaction, BookPeriod, LedgerBalance } from '../models/accounting-transaction';
+import { parseMoneyInput, splitMoneyDecimal } from './money-input';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -17,11 +18,11 @@ export function bookDate(iso: string): string {
 }
 
 export function money(valor: string): string {
-  const [integer, fraction = ''] = valor.split('.');
+  const [integer, fraction] = splitMoneyDecimal(valor);
   const whole = integer === '-0' ? -0 : BigInt(integer);
   return currency
     .formatToParts(whole)
-    .map((part) => (part.type === 'fraction' ? fraction.padEnd(2, '0') : part.value))
+    .map((part) => (part.type === 'fraction' ? fraction : part.value))
     .join('');
 }
 
@@ -51,15 +52,8 @@ export function transactionRestriction(transaction: AccountingTransaction): stri
 }
 
 export function parseEntryAmount(input: string): { decimal: string; cents: bigint } | null {
-  const value = input.trim();
-  const brazilian = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?$/.test(value);
-  const normalized = (brazilian ? value.replaceAll('.', '') : value).replace(',', '.');
-  if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(normalized)) {
-    return null;
-  }
-
-  const [integer, fraction = ''] = normalized.split('.');
-  const centDigits = fraction.padEnd(2, '0');
-  const cents = BigInt(integer) * 100n + BigInt(centDigits);
-  return cents > 0n ? { decimal: `${BigInt(integer)}.${centDigits}`, cents } : null;
+  const decimal = parseMoneyInput(input);
+  if (!decimal) return null;
+  const cents = BigInt(decimal.replace('.', ''));
+  return cents > 0n ? { decimal, cents } : null;
 }

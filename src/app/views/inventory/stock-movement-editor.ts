@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, inject, output, signal } from '@angular/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
+import { maskMoneyInput, parseMoneyInput } from '../../core/accounting/money-input';
 import { money, todayIso } from '../../core/accounting/transaction-format';
 import { Account } from '../../core/models/account';
 import { apiErrorMessage } from '../../core/models/api-response';
@@ -35,6 +36,7 @@ export class StockMovementEditor implements OnInit {
   readonly error = signal('');
   readonly movementTypes = movementTypes;
   readonly money = money;
+  readonly maskMoney = maskMoneyInput;
   readonly quantityText = stockQuantity;
 
   type: StockMovementType = 'COMPRA';
@@ -56,7 +58,7 @@ export class StockMovementEditor implements OnInit {
   }
 
   get salePricePlaceholder(): string {
-    const price = this.product?.precoVenda;
+    const price = parseMoneyInput(this.product?.precoVenda ?? '');
     return price && Number(price) > 0 ? `Preço cadastrado: ${money(price)}` : '0,00';
   }
 
@@ -140,21 +142,26 @@ export class StockMovementEditor implements OnInit {
     let movement: StockMovementInput;
 
     if (isStockEntry(this.type)) {
-      const custoUnitario = stockDecimal(this.unitCost, 12, 4);
+      const custoUnitario = parseMoneyInput(this.unitCost, 12);
       if (!custoUnitario || Number(custoUnitario) <= 0) {
-        this.error.set('Informe um custo unitário maior que zero com até 4 casas decimais.');
+        this.error.set('Informe um custo unitário maior que zero.');
         return;
       }
       movement = { ...fields, tipo: this.type, custoUnitario };
     } else if (this.type === 'VENDA') {
-      const price = this.unitPrice.trim();
-      const precoUnitario = price ? stockDecimal(price, 12, 2) : undefined;
-      if (!(Number(price ? precoUnitario : product.precoVenda) > 0)) {
+      const catalogPrice = product.precoVenda ?? '';
+      const price = this.unitPrice
+        ? parseMoneyInput(this.unitPrice, 12)
+        : parseMoneyInput(catalogPrice);
+      if (!price || Number(price) <= 0) {
         this.error.set(
           'Informe um preço de venda maior que zero com até 2 casas decimais ou use o preço cadastrado do produto.',
         );
         return;
       }
+      const catalogFraction = catalogPrice.split('.')[1] ?? '';
+      const catalogNeedsTruncation = /[1-9]/.test(catalogFraction.slice(2));
+      const precoUnitario = this.unitPrice || catalogNeedsTruncation ? price : undefined;
       movement = { ...fields, tipo: 'VENDA', ...(precoUnitario ? { precoUnitario } : {}) };
     } else {
       movement = { ...fields, tipo: 'AJUSTE_SAIDA' };

@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, input, output, signal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { parseMoneyInput } from '../../../core/accounting/money-input';
 import { Account } from '../../../core/models/account';
 import { apiErrorMessage } from '../../../core/models/api-response';
 import { FixedAsset, FixedAssetInput } from '../../../core/models/fixed-asset';
@@ -11,13 +12,8 @@ import { assetAccounts, counterpartAccounts, lifespan, maskMoneyInput, moneyToIn
 
 /** "1.234,56", "1234,56" ou "1234.56" → "1234.56". Zero é aceito quando allowZero. */
 export function parseMoney(text: string, allowZero = false): string | null {
-  const value = text.trim();
-  if (!value) return allowZero ? '0.00' : null;
-  const brazilian = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(value);
-  const normalized = (brazilian ? value.replaceAll('.', '') : value).replace(',', '.');
-  if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const [integer, fraction = ''] = normalized.split('.');
-  const result = `${BigInt(integer)}.${fraction.padEnd(2, '0')}`;
+  if (!text.trim()) return allowZero ? '0.00' : null;
+  const result = parseMoneyInput(text);
   return !allowZero && Number(result) === 0 ? null : result;
 }
 

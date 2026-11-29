@@ -128,7 +128,7 @@ describe('Lançamentos e livros contábeis', () => {
     setField(form, '#entry-amount-0', '123456');
     expect(amount.value).toBe('R$\u00a01.234,56');
     const paste = new Event('paste', { bubbles: true, cancelable: true });
-    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'R$ 1.234,5' } });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'R$ 1.234,509' } });
     amount.dispatchEvent(paste);
     expect(amount.value).toBe('R$\u00a01.234,50');
     setField(form, '#entry-amount-0', '0,30');
