@@ -1,0 +1,273 @@
+@use '../../../../styles/variables' as *;
+
+$bubble-billy: #EEF8FF;
+$line: rgba($cor-texto, .1);
+$spring: cubic-bezier(.34, 1.3, .64, 1);
+
+.panel {
+  position: fixed;
+  z-index: 1040;
+  right: 1.25rem;
+  bottom: calc(1.25rem + 3.75rem + .75rem);
+  display: flex;
+  flex-direction: column;
+  width: min(22.5rem, calc(100vw - 2.5rem));
+  height: min(32.5rem, calc(100dvh - 7.5rem));
+  overflow: hidden;
+  font-family: $texto-font;
+  color: $cor-texto;
+  background: white;
+  border-radius: 1.5rem 1.5rem .5rem 1.5rem;
+  box-shadow: 0 1.5rem 3rem rgba($cor-texto, .2), 0 0 0 1px $line;
+  // Cresce a partir do Billy, no canto inferior direito.
+  transform-origin: 100% 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(.75rem) scale(.9);
+  transition: opacity .18s ease, transform .28s $spring, visibility 0s .28s;
+
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .85rem .75rem .85rem 1rem;
+  border-bottom: 1px solid $line;
+}
+
+.panel__title {
+  flex: 1;
+  min-width: 0;
+
+  h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+  p { margin: 0; font-size: .8rem; color: $azul-escuro; }
+}
+
+.panel__icon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  color: $cor-texto;
+  background: none;
+  border: 0;
+  border-radius: .7rem;
+
+  &:hover:not(:disabled) { background: $bubble-billy; }
+  &:disabled { opacity: .35; }
+}
+
+.panel__messages {
+  position: relative; // referência do offsetTop usado na rolagem
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba($azul-escuro, .4) transparent;
+}
+
+.msg {
+  max-width: 88%;
+  padding: .6rem .85rem;
+  font-size: .925rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  p { margin: 0; }
+}
+
+// O canto reto aponta para quem fala: o Billy à esquerda, a pessoa à direita.
+.msg--billy {
+  align-self: flex-start;
+  background: $bubble-billy;
+  border-radius: .35rem 1.1rem 1.1rem 1.1rem;
+}
+
+.msg--user {
+  align-self: flex-end;
+  color: $branco-off;
+  background: $cor-texto;
+  border-radius: 1.1rem 1.1rem .35rem 1.1rem;
+  white-space: pre-wrap;
+}
+
+.msg--error {
+  align-self: flex-start;
+  background: #FFF1F0;
+  border: 1px solid #F5C2BE;
+  border-radius: .35rem 1.1rem 1.1rem 1.1rem;
+}
+
+.msg__retry {
+  margin-top: .45rem;
+  padding: .25rem .7rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: $cor-texto;
+  background: white;
+  border: 1px solid rgba($cor-texto, .25);
+  border-radius: 999px;
+
+  &:hover:not(:disabled) { border-color: $cor-texto; }
+}
+
+.msg__tag {
+  align-self: flex-start;
+  margin: -.25rem 0 0 .35rem;
+  font-size: .75rem;
+  color: rgba($cor-texto, .65);
+}
+
+// Respostas renderizadas do markdown (HTML injetado, por isso ::ng-deep sob .md).
+.md ::ng-deep {
+  > * + * { margin-top: .5rem; }
+  ul, ol { margin-bottom: 0; padding-left: 1.2rem; }
+  li + li { margin-top: .2rem; }
+  li::marker { color: $azul-escuro; font-weight: 700; }
+  strong { font-weight: 700; }
+  code { padding: 0 .25rem; font-size: .85em; color: $cor-texto; background: white; border-radius: .25rem; }
+  .md-table { overflow-x: auto; }
+  table { width: 100%; font-size: .82rem; border-collapse: collapse; }
+  th, td { padding: .3rem .45rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba($azul-escuro, .25); }
+  th { font-weight: 700; }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: .35rem .75rem;
+  font-size: .85rem;
+  color: $cor-texto;
+  text-align: left;
+  background: white;
+  border: 1px solid rgba($azul-escuro, .45);
+  border-radius: 999px;
+  transition: background-color .15s ease, border-color .15s ease;
+
+  &:hover:not(:disabled) { background: $bubble-billy; border-color: $azul-claro; }
+}
+
+// "Digitando…": a mesma figura do Billy pensando (ponto, corpo, ponto) em miniatura.
+.typing {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .75rem .9rem;
+  background: $bubble-billy;
+  border-radius: .35rem 1.1rem 1.1rem 1.1rem;
+
+  > span:not(.visually-hidden) {
+    width: .55rem;
+    height: .55rem;
+    background: $azul-claro;
+    border-radius: 50%;
+    animation: typing-bob 1.1s ease-in-out infinite;
+  }
+
+  > span:nth-child(1) { opacity: .9; }
+  > span:nth-child(2) { background: radial-gradient(circle at 30% 30%, #BFE7FF, $azul-claro 45%, $azul-escuro); animation-delay: .15s; }
+  > span:nth-child(3) { width: .47rem; height: .47rem; opacity: .6; animation-delay: .3s; }
+}
+
+@keyframes typing-bob {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-.25rem); }
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: .25rem .5rem;
+  margin: 0 .75rem .75rem;
+  padding: .4rem .4rem .3rem .85rem;
+  border: 1.5px solid rgba($azul-escuro, .35);
+  border-radius: 1.25rem;
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+  &:focus-within {
+    border-color: $azul-claro;
+    box-shadow: 0 0 0 .2rem rgba($azul-claro, .2);
+  }
+
+  textarea {
+    padding: .35rem 0;
+    font-size: .925rem;
+    line-height: 1.4;
+    color: $cor-texto;
+    background: none;
+    border: 0;
+    outline: 0;
+    resize: none;
+    overflow-y: hidden;
+
+    // O anel de foco fica no campo inteiro (.composer:focus-within).
+    &:focus-visible { outline: none; }
+
+    &::placeholder { color: rgba($cor-texto, .5); }
+  }
+}
+
+.composer__send {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.05rem;
+  color: white;
+  background: $azul-claro;
+  border: 0;
+  border-radius: 50%;
+  transition: background-color .15s ease, opacity .15s ease;
+
+  &:hover:not(:disabled) { background: $azul-escuro; }
+  &:disabled { opacity: .4; }
+  &:focus-visible { outline: .2rem solid $cor-texto; outline-offset: .15rem; }
+}
+
+.composer__count {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding-right: .35rem;
+  font-size: .7rem;
+  color: rgba($cor-texto, .5);
+
+  &.is-near { color: #B4432F; }
+}
+
+.panel :focus-visible { outline: .2rem solid $azul-claro; outline-offset: .1rem; }
+
+@media (max-width: 575.98px) {
+  .panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    transform-origin: 50% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { transform: none; transition: opacity .18s ease, visibility 0s .18s; }
+  .typing > span { animation: none !important; }
+}

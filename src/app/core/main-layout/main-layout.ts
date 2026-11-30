@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Sidebar } from '../sidebar/sidebar';
 import { NewTransactionModal } from '../../views/transactions/new-transaction-modal/new-transaction-modal';
+import { AssistantWidget } from '../assistant/assistant-widget/assistant-widget';
 
 @Component({
-  imports: [RouterOutlet, Sidebar, NewTransactionModal],
+  imports: [RouterOutlet, Sidebar, NewTransactionModal, AssistantWidget],
   selector: 'app-main-layout',
   styleUrl: './main-layout.scss',
   templateUrl: './main-layout.html',

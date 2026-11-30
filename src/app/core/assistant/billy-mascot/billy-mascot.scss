@@ -1,0 +1,161 @@
+:host {
+  display: inline-block;
+  flex: none;
+  width: var(--billy-size, 56px);
+  height: var(--billy-size, 56px);
+}
+
+$spring: cubic-bezier(.34, 1.4, .64, 1);
+$ease: cubic-bezier(.5, 0, .2, 1);
+
+.billy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+// Todas as partes giram e escalam em torno do próprio centro.
+.billy__breath, .billy__pose, .billy__core, .billy__body, .billy__blink,
+.billy__eye, .billy__smile, .billy__dot-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.billy__body {
+  rx: 58px;
+  transition: transform .55s $ease, rx .55s $ease;
+}
+
+.billy__pose { transition: transform .4s $spring; }
+
+.billy__look {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform .35s $ease;
+}
+
+.billy__blink { transition: transform .07s ease-in-out; }
+.is-blinking .billy__blink { transform: scaleY(.1); }
+
+// Cada olho parte do formato da logo (pílula alta) e cada estado só muda as variáveis.
+.billy__eye {
+  fill: white;
+  transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--r, 0deg)) scale(var(--sx, 1), var(--sy, 1));
+  transition: transform .45s $spring, opacity .25s ease;
+}
+
+.billy__smile {
+  fill: none;
+  stroke: white;
+  stroke-width: 16;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: scale(.6, .3);
+  transition: transform .35s $spring, opacity .2s ease;
+}
+
+.billy__dot {
+  opacity: 0;
+  transform: translate(0, 0) scale(0);
+  transition: transform .5s $ease, opacity .3s ease;
+}
+
+.billy__dot-core { fill: #52BDFF; }
+
+// ---- Estados ----
+
+// Repouso: a mesma carinha da logo. Atento: os olhos "acordam" um pouco maiores.
+.billy--idle .billy__eye { --sx: .92; --sy: .92; }
+.billy--atento .billy__eye { --ty: -3px; --sx: 1; --sy: 1.02; }
+
+.billy--idle, .billy--atento {
+  .billy__breath { animation: billy-breathe 3.2s ease-in-out infinite; }
+}
+
+.billy--confuso {
+  .billy__pose { transform: rotate(-7deg); }
+  .billy__eye--l { --tx: 6px; --ty: 16px; --r: 14deg; --sx: .5; --sy: .46; }
+  .billy__eye--r { --tx: -4px; --ty: -4px; --r: -8deg; --sx: .78; --sy: .86; }
+}
+
+.billy--sono {
+  .billy__breath { animation: billy-breathe 5s ease-in-out infinite; }
+  .billy__eye--l { --tx: 6px; --ty: 20px; --sx: .78; --sy: .12; }
+  .billy__eye--r { --tx: -6px; --ty: 20px; --sx: .78; --sy: .12; }
+}
+
+.billy--feliz {
+  .billy__pose { animation: billy-hop .6s ease-out; }
+  .billy__eye { --ty: -4px; --sx: .9; --sy: .12; opacity: 0; }
+  .billy__smile { opacity: 1; transform: none; }
+}
+
+.billy--pensando {
+  .billy__body { rx: 96px; transform: scale(.17); }
+  .billy__eye { opacity: 0; --sx: 0; --sy: 0; }
+  .billy__eye--l { --tx: 40px; }
+  .billy__eye--r { --tx: -40px; }
+  .billy__dot--l { opacity: .9; transform: translate(-56px, 0) scale(1); }
+  .billy__dot--r { opacity: .6; transform: translate(53px, 0) scale(1); }
+  // Onda: ponto esquerdo, corpo, ponto direito.
+  .billy__dot-core, .billy__core { animation: billy-bob 1.1s ease-in-out infinite; }
+  .billy__core { animation-delay: .15s; }
+  .billy__dot--r .billy__dot-core { animation-delay: .3s; }
+}
+
+// ---- Animações ocasionais do repouso ----
+
+// Piscadinha: fecha só o olho direito e inclina a cabeça.
+.fx-wink {
+  .billy__blink--r { animation: billy-wink .9s ease-in-out; }
+  .billy__pose { animation: billy-tilt .9s ease-in-out; }
+}
+
+// Olhar em volta: os olhos fazem uma volta completa.
+.fx-roll .billy__look { animation: billy-roll 1.4s ease-in-out; }
+
+// Balançadinha: o corpo todo chacoalha de um lado para o outro.
+.fx-wiggle .billy__pose { animation: billy-wiggle .9s ease-in-out; }
+
+@keyframes billy-wink {
+  20%, 65% { transform: scaleY(.1); }
+}
+
+@keyframes billy-tilt {
+  25%, 65% { transform: rotate(7deg); }
+}
+
+@keyframes billy-roll {
+  20% { transform: translate(-16px, 6px); }
+  40% { transform: translate(-10px, -12px); }
+  60% { transform: translate(10px, -12px); }
+  80% { transform: translate(16px, 6px); }
+}
+
+@keyframes billy-wiggle {
+  20% { transform: rotate(-9deg) scale(1.02, .98); }
+  45% { transform: rotate(8deg) scale(.98, 1.02); }
+  70% { transform: rotate(-4deg); }
+}
+
+@keyframes billy-breathe {
+  50% { transform: scale(1.03); }
+}
+
+@keyframes billy-hop {
+  30% { transform: translateY(-16px) scale(.96, 1.04); }
+  60% { transform: translateY(0) scale(1.05, .95); }
+}
+
+@keyframes billy-bob {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-16px); }
+}
+
+// Sem loops nem molas: só trocas suaves de opacidade.
+@media (prefers-reduced-motion: reduce) {
+  .billy * {
+    animation: none !important;
+    transition-property: opacity !important;
+  }
+}

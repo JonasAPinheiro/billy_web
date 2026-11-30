@@ -2,6 +2,7 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, HostLis
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
+import { AssistantService } from '../services/assistant';
 import { AuthenticationService } from '../services/authentication';
 
 /** Comprimento máximo do esmaecimento nas bordas do menu, em px. */
@@ -15,6 +16,7 @@ const FADE_MAX = 56;
 })
 export class Sidebar implements AfterViewInit {
   private readonly authentication = inject(AuthenticationService);
+  private readonly assistant = inject(AssistantService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly mobileViewport = typeof window.matchMedia === 'function'
@@ -134,6 +136,7 @@ export class Sidebar implements AfterViewInit {
   }
 
   logout(): void {
+    this.assistant.clear();
     this.authentication.logout();
     void this.router.navigateByUrl('/login', { replaceUrl: true });
   }

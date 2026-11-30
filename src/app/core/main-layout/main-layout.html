@@ -15,3 +15,7 @@
 @if (isNewTransactionModalOpen) {
     <app-new-transaction-modal (closed)="closeNewTransactionModal()" (saved)="onTransactionSaved($event.numero)"></app-new-transaction-modal>
 }
+
+@defer (on idle) {
+    <app-assistant-widget></app-assistant-widget>
+}
