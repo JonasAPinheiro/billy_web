@@ -1,0 +1,98 @@
+<section
+  id="billy-assistant-panel"
+  class="panel"
+  [class.is-open]="open()"
+  role="dialog"
+  aria-label="Assistente Billy"
+  aria-describedby="billy-panel-subtitle"
+  [inert]="!open()"
+>
+  <header class="panel__header">
+    <app-billy-mascot [state]="state()" [size]="40" />
+    <div class="panel__title">
+      <h2>Billy</h2>
+      <p id="billy-panel-subtitle">Assistente do sistema</p>
+    </div>
+    <button
+      type="button"
+      class="panel__icon"
+      title="Nova conversa"
+      aria-label="Nova conversa"
+      [disabled]="!messages().length && !pending()"
+      (click)="newConversation()"
+    >
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="panel__icon" title="Fechar" aria-label="Fechar assistente" (click)="closeRequested.emit()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div #scroller class="panel__messages" role="log" aria-live="polite" aria-label="Conversa com o Billy">
+    <div class="msg msg--billy">
+      <p>Oi! Eu sou o Billy. Tiro dúvidas sobre como usar o sistema: lançamentos, plano de contas, estoque, ativos e relatórios.</p>
+    </div>
+
+    @if (!messages().length) {
+      <ul class="chips" aria-label="Sugestões de perguntas">
+        @for (suggestion of suggestions; track suggestion) {
+          <li>
+            <button type="button" class="chip" [disabled]="pending()" (click)="ask(suggestion)">{{ suggestion }}</button>
+          </li>
+        }
+      </ul>
+    }
+
+    @for (message of messages(); track message.id) {
+      @switch (message.papel) {
+        @case ('usuario') {
+          <div class="msg msg--user"><p>{{ message.texto }}</p></div>
+        }
+        @case ('assistente') {
+          <div class="msg msg--billy md" [innerHTML]="html(message.id, message.texto)"></div>
+          @if (message.origem === 'FAQ') {
+            <p class="msg__tag"><i class="bi bi-book" aria-hidden="true"></i> Resposta do manual (IA indisponível)</p>
+          }
+        }
+        @case ('erro') {
+          <div class="msg msg--error" role="alert">
+            <p>{{ message.texto }}</p>
+            @if (message.id === lastErrorId()) {
+              <button type="button" class="msg__retry" [disabled]="pending()" (click)="retry()">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Tentar novamente
+              </button>
+            }
+          </div>
+        }
+      }
+    }
+
+    @if (pending()) {
+      <div class="typing" role="status">
+        <span></span><span></span><span></span>
+        <span class="visually-hidden">Billy está escrevendo a resposta</span>
+      </div>
+    }
+  </div>
+
+  <form class="composer" (submit)="submit($event)">
+    <label class="visually-hidden" for="billy-question">Sua pergunta para o Billy</label>
+    <textarea
+      #question
+      id="billy-question"
+      rows="1"
+      placeholder="Pergunte sobre o sistema"
+      [maxLength]="maxLength"
+      [value]="draft()"
+      aria-describedby="billy-question-count"
+      (input)="onInput($event)"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <button type="submit" class="composer__send" aria-label="Enviar pergunta" [disabled]="!canSend()">
+      <i class="bi bi-arrow-up" aria-hidden="true"></i>
+    </button>
+    <span id="billy-question-count" class="composer__count" [class.is-near]="draft().length > maxLength - 50">
+      {{ draft().length }}/{{ maxLength }}
+    </span>
+  </form>
+</section>

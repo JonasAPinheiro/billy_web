@@ -1,0 +1,28 @@
+<div class="assistant" (keydown.escape)="close(true)">
+  @if (hintVisible()) {
+    <button type="button" class="assistant-hint" (click)="open()" (pointerenter)="wake()">
+      Precisa de ajuda? Pergunte ao Billy
+    </button>
+  }
+
+  @defer (when hasOpened()) {
+    <app-assistant-panel [open]="isOpen()" [state]="state()" (closeRequested)="close(true)" />
+  }
+
+  <button
+    #fab
+    type="button"
+    class="assistant-fab"
+    [class.is-open]="isOpen()"
+    aria-label="Abrir assistente Billy"
+    aria-controls="billy-assistant-panel"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle()"
+    (pointerenter)="wake()"
+    (pointermove)="follow($event)"
+    (pointerleave)="gaze.set(null)"
+    (focus)="wake()"
+  >
+    <app-billy-mascot [state]="fabState()" [gaze]="gaze()" />
+  </button>
+</div>

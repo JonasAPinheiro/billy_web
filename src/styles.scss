@@ -13,7 +13,7 @@ $texto-font: 'Nunito', sans-serif;
 // Cor padrão dos textos
 $cor-texto: #083551;
 
-@import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@800&family=Nunito:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@800&family=Nunito:wght@400;700&display=swap');
 
 @include modal.modal-styles;
 
