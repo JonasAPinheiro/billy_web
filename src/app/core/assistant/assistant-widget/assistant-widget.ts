@@ -13,9 +13,8 @@ import { AssistantService } from '../../services/assistant';
 import { AssistantPanel } from '../assistant-panel/assistant-panel';
 import { BillyMascot } from '../billy-mascot/billy-mascot';
 
-const HINT_KEY = 'billy.assistant.hint-shown';
+const HINT_DISMISSED_KEY = 'billy.assistant.hint-dismissed';
 const HINT_DELAY_MS = 2500;
-const HINT_DURATION_MS = 7000;
 /** Sem interação por esse tempo, com o chat fechado, o Billy cochila (acorda no hover). */
 const SLEEP_AFTER_MS = 3 * 60_000;
 
@@ -34,7 +33,10 @@ export class AssistantWidget {
   readonly isOpen = this.assistant.isOpen;
   /** O painel só é baixado no primeiro clique e depois fica montado. */
   readonly hasOpened = signal(this.assistant.isOpen());
-  readonly hintVisible = signal(false);
+  /** O balão aparece depois de um instante e fica até o usuário fechá-lo no X ou abrir o chat. */
+  private readonly hintReady = signal(false);
+  private readonly hintDismissed = signal(readHintDismissed());
+  readonly hintVisible = computed(() => this.hintReady() && !this.hintDismissed() && !this.isOpen());
   readonly gaze = signal<{ x: number; y: number } | null>(null);
   private readonly sleeping = signal(false);
 
@@ -67,7 +69,7 @@ export class AssistantWidget {
   }
 
   open(): void {
-    this.hideHint();
+    this.dismissHint();
     this.hasOpened.set(true);
     this.assistant.isOpen.set(true);
     this.wake();
@@ -101,24 +103,27 @@ export class AssistantWidget {
     }, SLEEP_AFTER_MS);
   }
 
-  hideHint(): void {
+  /** Fecha o balão (no X ou ao abrir o chat); ele não volta mais nesta aba. */
+  dismissHint(): void {
     clearTimeout(this.hintTimer);
-    this.hintVisible.set(false);
+    this.hintDismissed.set(true);
+    try {
+      sessionStorage.setItem(HINT_DISMISSED_KEY, '1');
+    } catch {
+      // armazenamento indisponível: o balão fica fechado só até recarregar
+    }
   }
 
-  /** Balão "Precisa de ajuda?" aparece uma vez por sessão e some sozinho. */
   private scheduleHint(): void {
-    try {
-      if (sessionStorage.getItem(HINT_KEY) || this.assistant.messages().length) return;
-      sessionStorage.setItem(HINT_KEY, '1');
-    } catch {
-      return;
-    }
+    if (this.hintDismissed()) return;
+    this.hintTimer = setTimeout(() => this.hintReady.set(true), HINT_DELAY_MS);
+  }
+}
 
-    this.hintTimer = setTimeout(() => {
-      if (this.isOpen()) return;
-      this.hintVisible.set(true);
-      this.hintTimer = setTimeout(() => this.hintVisible.set(false), HINT_DURATION_MS);
-    }, HINT_DELAY_MS);
+function readHintDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(HINT_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
   }
 }

@@ -1,8 +1,19 @@
 <div class="assistant" (keydown.escape)="close(true)">
   @if (hintVisible()) {
-    <button type="button" class="assistant-hint" (click)="open()" (pointerenter)="wake()">
-      Precisa de ajuda? Pergunte ao Billy
-    </button>
+    <div class="assistant-hint" (pointerenter)="wake()">
+      <button type="button" class="assistant-hint-text" (click)="open()">
+        Precisa de ajuda? Pergunte ao Billy
+      </button>
+      <button
+        type="button"
+        class="assistant-hint-close"
+        aria-label="Fechar aviso do assistente"
+        title="Fechar"
+        (click)="dismissHint()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
   }
 
   @defer (when hasOpened()) {
