@@ -41,24 +41,55 @@ $fab: 3.75rem;
   z-index: $layer;
   right: calc(1.25rem + #{$fab} + .6rem);
   bottom: calc(1.25rem + .55rem);
-  max-width: 15rem;
-  padding: .55rem .9rem;
+  display: flex;
+  align-items: flex-start;
+  max-width: 16.5rem;
+  color: $branco-off;
+  background: $cor-texto;
+  // O canto reto aponta para o Billy.
+  border-radius: 1rem 1rem .3rem 1rem;
+  box-shadow: 0 .6rem 1.4rem rgba($cor-texto, .25);
+  animation: hint-in .35s cubic-bezier(.34, 1.4, .64, 1) both;
+
+  button {
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: .2rem solid $azul-claro;
+      outline-offset: -.2rem;
+    }
+  }
+}
+
+.assistant-hint-text {
+  flex: 1;
+  padding: .55rem 0 .55rem .9rem;
   font-family: $texto-font;
   font-size: .9rem;
   line-height: 1.35;
   text-align: left;
-  color: $branco-off;
-  background: $cor-texto;
-  border: 0;
-  // O canto reto aponta para o Billy.
-  border-radius: 1rem 1rem .3rem 1rem;
-  box-shadow: 0 .6rem 1.4rem rgba($cor-texto, .25);
-  cursor: pointer;
-  animation: hint-in .35s cubic-bezier(.34, 1.4, .64, 1) both;
+  border-radius: 1rem 0 0 .3rem;
+}
 
-  &:focus-visible {
-    outline: .2rem solid $azul-claro;
-    outline-offset: .15rem;
+.assistant-hint-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: .3rem .3rem 0 .35rem;
+  padding: 0;
+  font-size: .7rem;
+  border-radius: 50%;
+  opacity: .7;
+  transition: opacity .15s, background-color .15s;
+
+  &:hover {
+    opacity: 1;
+    background: rgba($branco-off, .15);
   }
 }
 
