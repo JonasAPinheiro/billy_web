@@ -69,12 +69,17 @@ export class TransactionsService {
       );
   }
 
-  journal(period: BookPeriod, page: number): Observable<BookPage<JournalReport>> {
-    return this.book<JournalReport>('livro-diario', period, page, 20);
+  journal(period: BookPeriod, page: number, pageSize = 20): Observable<BookPage<JournalReport>> {
+    return this.book<JournalReport>('livro-diario', period, page, pageSize);
   }
 
-  ledger(period: BookPeriod, page: number, accountId: string): Observable<BookPage<LedgerReport>> {
-    return this.book<LedgerReport>('livro-razao', period, page, 10, accountId);
+  ledger(
+    period: BookPeriod,
+    page: number,
+    accountId: string,
+    pageSize = 10,
+  ): Observable<BookPage<LedgerReport>> {
+    return this.book<LedgerReport>('livro-razao', period, page, pageSize, accountId);
   }
 
   /**

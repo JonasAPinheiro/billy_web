@@ -109,3 +109,39 @@
         padding: 1rem;
     }
 }
+
+// Impressão e "Salvar como PDF": sem menu, sem fundo e sem rolagem interna,
+// para o conteúdo da página sair inteiro em várias folhas.
+@media print {
+    :host {
+        height: auto;
+        overflow: visible;
+    }
+
+    .system-shell,
+    .system-shell.is-sidebar-collapsed {
+        display: block;
+        height: auto;
+        padding: 0;
+        overflow: visible;
+        background: none;
+    }
+
+    app-sidebar {
+        display: none;
+    }
+
+    .content-card {
+        height: auto;
+        padding: 0;
+        overflow: visible;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .content-scroll {
+        height: auto;
+        padding: 0;
+        overflow: visible;
+    }
+}
