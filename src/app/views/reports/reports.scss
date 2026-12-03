@@ -1,0 +1,174 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/page' as *;
+
+@include page-base;
+
+.report-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+
+    .form-select { min-width: 12rem; }
+    .btn { min-height: 2.4rem; }
+}
+
+.print-hint {
+    margin: .75rem 0 1.5rem;
+    font-size: .9rem;
+    color: $apagado;
+}
+
+// Documento: pensado para a tela e para o PDF (A4).
+.report-doc {
+    color: $tinta;
+    font-size: .9rem;
+}
+
+.doc-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid $tinta;
+}
+
+.doc-logo {
+    width: 4.5rem;
+    flex-shrink: 0;
+}
+
+.doc-title {
+    margin: 0 0 .4rem;
+    font-size: 1.35rem;
+}
+
+.doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    margin: 0;
+
+    div { display: flex; gap: .35rem; }
+    dt { font-weight: 700; }
+    dt::after { content: ':'; }
+    dd { margin: 0; }
+}
+
+.doc-section {
+    margin-top: 2rem;
+    // Em telas estreitas, a tabela larga rola dentro da seção, não a página toda.
+    overflow-x: auto;
+}
+
+.kardex .flow {
+    min-width: 9rem;
+    white-space: normal;
+}
+
+.section-title {
+    margin: 0 0 .35rem;
+    padding-bottom: .3rem;
+    font-size: 1.1rem;
+    border-bottom: 1px solid $linha;
+}
+
+.account-title {
+    margin: 1rem 0 .4rem;
+    font-family: $texto-font;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.doc-note {
+    margin: .25rem 0 .6rem;
+    font-size: .82rem;
+    color: $apagado;
+}
+
+.empty {
+    color: $apagado;
+    font-style: italic;
+}
+
+.muted {
+    display: block;
+    font-size: .78rem;
+    color: $apagado;
+}
+
+.doc-table {
+    --bs-table-color: #{$tinta};
+    width: 100%;
+    margin-bottom: .5rem;
+    font-size: .82rem;
+
+    th, td {
+        padding: .3rem .45rem;
+        vertical-align: top;
+    }
+
+    thead th {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .02em;
+        color: $apagado;
+        border-bottom: 1px solid $tinta;
+        white-space: nowrap;
+    }
+
+    tbody th { font-weight: 400; }
+
+    .num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    tbody.entry { border-top: 1px solid $linha; }
+    .credit-account { padding-left: 1.5rem; }
+    .muted-row td { color: $apagado; font-style: italic; }
+    .group-row th { padding-top: .8rem; font-weight: 800; font-size: .88rem; border-bottom: 1px solid $tinta; }
+    .subgroup-row th, .subgroup-row td { font-weight: 700; }
+    .account-row th { padding-left: 1.25rem; }
+    .total-row th, .total-row td { font-weight: 700; border-top: 1px solid $tinta; }
+    .grand-total-row th, .grand-total-row td { font-weight: 800; border-top: 2px solid $tinta; border-bottom: 2px solid $tinta; }
+}
+
+.summary .doc-table {
+    max-width: 32rem;
+}
+
+.ledger-account {
+    break-inside: avoid;
+}
+
+.doc-foot {
+    margin-top: 2rem;
+    padding-top: .5rem;
+    font-size: .75rem;
+    color: $apagado;
+    border-top: 1px solid $linha;
+}
+
+@media print {
+    .no-print { display: none !important; }
+
+    .report-doc { font-size: 10pt; }
+    .doc-table { font-size: 8.5pt; }
+
+    // Cada relatório começa numa página nova, como os seis arquivos que o professor pediu.
+    .doc-section { overflow: visible; }
+    .doc-section:not(.summary) { break-before: page; }
+    .section-title, .account-title { break-after: avoid; }
+    tr, tbody.entry { break-inside: avoid; }
+    thead { display: table-header-group; }
+}

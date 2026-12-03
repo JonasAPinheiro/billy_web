@@ -34,3 +34,23 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 800;
     color: $cor-texto;
 }
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        overflow: visible !important;
+        background: white !important;
+    }
+
+    // O mascote do assistente e o que estiver marcado como só-tela não vão para o papel.
+    app-assistant-widget,
+    .no-print {
+        display: none !important;
+    }
+}

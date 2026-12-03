@@ -65,12 +65,12 @@ export class FixedAssetsService {
       .pipe(map(responseData));
   }
 
-  report(includeDisposed = false): Observable<FixedAssetReport> {
+  report(includeDisposed = false, dataBase?: string): Observable<FixedAssetReport> {
     return this.api
       .request((headers) =>
         this.http.get<ApiResponse<FixedAssetReport>>(`${this.url}/relatorio`, {
           headers,
-          params: { incluirBaixados: String(includeDisposed) },
+          params: { incluirBaixados: String(includeDisposed), ...(dataBase ? { dataBase } : {}) },
         }),
       )
       .pipe(map(responseData));

@@ -1,2 +1,325 @@
-<h1 class="h3 mb-2">Relatórios</h1>
-<p class="mb-0">Visualize relatórios para apoiar suas decisões financeiras.</p>
+<header class="report-toolbar no-print">
+    <div>
+        <h1 class="page-title">Relatório completo</h1>
+        <p class="page-text">Tudo o que foi lançado no exercício em um só documento: Livro diário, Livro razão, Balanço patrimonial, DRE, controle de estoque e controle de ativo.</p>
+    </div>
+    <div class="toolbar-actions">
+        <div>
+            <label for="report-year" class="form-label">Exercício</label>
+            <select id="report-year" class="form-select" [ngModel]="yearId()" (ngModelChange)="onYearChange($event)" [disabled]="busy() || !years().length">
+                @for (year of years(); track year.id) {
+                    <option [value]="year.id">{{ year.nome }}</option>
+                }
+            </select>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" (click)="load()" [disabled]="busy() || !yearId()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar
+        </button>
+        <button type="button" class="btn btn-billy" (click)="print()" [disabled]="busy() || !report()">
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Gerar PDF
+        </button>
+    </div>
+</header>
+<p class="print-hint no-print">Na janela de impressão, escolha <strong>Destino: Salvar como PDF</strong> e clique em <strong>Salvar</strong>.</p>
+
+@if (busy()) {
+    <p class="no-print" role="status">Montando o relatório…</p>
+} @else if (error()) {
+    <div class="no-print" role="alert">
+        <p class="text-danger">{{ error() }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="years().length ? load() : loadYears()">Tentar de novo</button>
+    </div>
+} @else if (report(); as r) {
+    <article class="report-doc" aria-label="Relatório contábil completo">
+        <header class="doc-head">
+            <img src="Billy.svg" alt="Billy" class="doc-logo">
+            <div>
+                <h1 class="doc-title">Relatório contábil completo</h1>
+                <dl class="doc-meta">
+                    <div><dt>Empresa</dt><dd>{{ companyName }}</dd></div>
+                    <div><dt>Responsável</dt><dd>{{ userName }}</dd></div>
+                    <div><dt>Exercício</dt><dd>{{ r.exercicio.nome }} ({{ dateText(r.exercicio.dataInicio) }} a {{ dateText(r.exercicio.dataFim) }})</dd></div>
+                    <div><dt>Gerado em</dt><dd>{{ generatedAt() }}</dd></div>
+                </dl>
+            </div>
+        </header>
+
+        <section class="doc-section summary" aria-labelledby="sum-title">
+            <h2 id="sum-title" class="section-title">Resumo</h2>
+            <table class="table doc-table">
+                <tbody>
+                    <tr><th scope="row">Lançamentos no Livro diário</th><td>{{ r.diario.totais.quantidadeLancamentos }}</td></tr>
+                    <tr><th scope="row">{{ resultLabels[r.dre.tipoResultado] }}</th><td>{{ money(r.dre.resultadoLiquido) }}</td></tr>
+                    <tr><th scope="row">Total do ativo em {{ dateText(r.balanco.dataBase) }}</th><td>{{ money(r.balanco.ativo.total) }}</td></tr>
+                    <tr><th scope="row">Valor em estoque</th><td>{{ money(r.estoque.totalGeral) }}</td></tr>
+                    <tr><th scope="row">Valor contábil dos bens do ativo</th><td>{{ money(r.ativo.totais.valorContabil) }}</td></tr>
+                </tbody>
+            </table>
+            <p class="doc-note">Seções: 1. Livro diário · 2. Livro razão · 3. Balanço patrimonial · 4. Demonstração do resultado (DRE) · 5. Controle de estoque · 6. Controle de ativo.</p>
+        </section>
+
+        <!-- 1. Livro diário -->
+        <section class="doc-section" aria-labelledby="journal-title">
+            <h2 id="journal-title" class="section-title">1. Livro diário</h2>
+            <p class="doc-note">{{ dateText(r.exercicio.dataInicio) }} a {{ dateText(r.dataBase) }}, em ordem de data.</p>
+            @if (r.diario.lancamentos.length) {
+                <table class="table doc-table">
+                    <thead>
+                        <tr><th scope="col">Nº</th><th scope="col">Data</th><th scope="col">Histórico</th><th scope="col">Conta</th><th scope="col" class="num">Débito</th><th scope="col" class="num">Crédito</th></tr>
+                    </thead>
+                    @for (entry of r.diario.lancamentos; track entry.id) {
+                        <tbody class="entry">
+                            @for (line of entry.partidas; track line.id; let first = $first) {
+                                <tr>
+                                    @if (first) {
+                                        <td [attr.rowspan]="entry.partidas.length">{{ entry.numero }}</td>
+                                        <td [attr.rowspan]="entry.partidas.length">{{ dateText(entry.data) }}</td>
+                                        <td [attr.rowspan]="entry.partidas.length">
+                                            {{ entry.historico }}
+                                            @if (entry.documento) { <span class="muted">Doc. {{ entry.documento }}</span> }
+                                            @if (entry.estornado) { <span class="muted">(estornado)</span> }
+                                        </td>
+                                    }
+                                    <td [class.credit-account]="line.tipo === 'CREDITO'">{{ line.contaCodigo }} · {{ line.contaNome }}</td>
+                                    <td class="num">{{ line.tipo === 'DEBITO' ? money(line.valor) : '' }}</td>
+                                    <td class="num">{{ line.tipo === 'CREDITO' ? money(line.valor) : '' }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                    <tfoot>
+                        <tr class="total-row"><th scope="row" colspan="4">Totais do período</th><td class="num">{{ money(r.diario.totais.debito) }}</td><td class="num">{{ money(r.diario.totais.credito) }}</td></tr>
+                    </tfoot>
+                </table>
+            } @else {
+                <p class="empty">Nenhum lançamento no exercício.</p>
+            }
+        </section>
+
+        <!-- 2. Livro razão -->
+        <section class="doc-section" aria-labelledby="ledger-title">
+            <h2 id="ledger-title" class="section-title">2. Livro razão</h2>
+            <p class="doc-note">Movimentos e saldo de cada conta. D = saldo devedor, C = saldo credor.</p>
+            @for (account of r.razao; track account.conta.id) {
+                <div class="ledger-account">
+                    <h3 class="account-title">{{ account.conta.codigo }} · {{ account.conta.nome }}</h3>
+                    <table class="table doc-table">
+                        <thead>
+                            <tr><th scope="col">Data</th><th scope="col">Nº</th><th scope="col">Histórico</th><th scope="col" class="num">Débito</th><th scope="col" class="num">Crédito</th><th scope="col" class="num">Saldo</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="muted-row"><td colspan="5">Saldo anterior</td><td class="num">{{ balanceText(account.saldoAnterior) }}</td></tr>
+                            @for (move of account.movimentos; track move.lancamentoId + move.data + $index) {
+                                <tr>
+                                    <td>{{ dateText(move.data) }}</td>
+                                    <td>{{ move.numero }}</td>
+                                    <td>{{ move.historico }}</td>
+                                    <td class="num">{{ move.debito !== '0.00' ? money(move.debito) : '' }}</td>
+                                    <td class="num">{{ move.credito !== '0.00' ? money(move.credito) : '' }}</td>
+                                    <td class="num">{{ balanceText(move.saldo) }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row"><th scope="row" colspan="5">Saldo final</th><td class="num">{{ balanceText(account.saldoFinal) }}</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            } @empty {
+                <p class="empty">Nenhuma conta movimentada no exercício.</p>
+            }
+        </section>
+
+        <!-- 3. Balanço patrimonial -->
+        <section class="doc-section" aria-labelledby="balance-title">
+            <h2 id="balance-title" class="section-title">3. Balanço patrimonial</h2>
+            <p class="doc-note">
+                Posição em {{ dateText(r.balanco.dataBase) }}.
+                {{ r.balanco.conferido ? 'Balanço conferido: Ativo = Passivo + Patrimônio líquido.' : 'Atenção: o Ativo diverge do Passivo + Patrimônio líquido.' }}
+            </p>
+            <table class="table doc-table">
+                <tbody>
+                    <tr class="group-row"><th scope="rowgroup" colspan="2">Ativo</th></tr>
+                    @for (group of r.balanco.ativo.grupos; track group.codigo) {
+                        <tr class="subgroup-row"><th scope="row">{{ group.nome }}</th><td class="num">{{ money(group.total) }}</td></tr>
+                        @for (account of group.contas; track account.contaId ?? account.nome) {
+                            <tr class="account-row"><th scope="row">{{ account.codigo ? account.codigo + ' · ' : '' }}{{ account.nome }}{{ account.redutora ? ' (redutora)' : '' }}</th><td class="num">{{ money(account.valor) }}</td></tr>
+                        }
+                    }
+                    <tr class="total-row"><th scope="row">Total do ativo</th><td class="num">{{ money(r.balanco.ativo.total) }}</td></tr>
+
+                    <tr class="group-row"><th scope="rowgroup" colspan="2">Passivo</th></tr>
+                    @for (group of r.balanco.passivo.grupos; track group.codigo) {
+                        <tr class="subgroup-row"><th scope="row">{{ group.nome }}</th><td class="num">{{ money(group.total) }}</td></tr>
+                        @for (account of group.contas; track account.contaId ?? account.nome) {
+                            <tr class="account-row"><th scope="row">{{ account.codigo ? account.codigo + ' · ' : '' }}{{ account.nome }}</th><td class="num">{{ money(account.valor) }}</td></tr>
+                        }
+                    } @empty {
+                        <tr class="account-row"><th scope="row">Nenhuma obrigação na data-base</th><td class="num">{{ money('0.00') }}</td></tr>
+                    }
+                    <tr class="total-row"><th scope="row">Total do passivo</th><td class="num">{{ money(r.balanco.passivo.total) }}</td></tr>
+
+                    <tr class="group-row"><th scope="rowgroup" colspan="2">Patrimônio líquido</th></tr>
+                    @for (account of r.balanco.patrimonioLiquido.contas; track account.contaId ?? account.nome) {
+                        <tr class="account-row"><th scope="row">{{ account.codigo ? account.codigo + ' · ' : '' }}{{ account.nome }}</th><td class="num">{{ money(account.valor) }}</td></tr>
+                    }
+                    <tr class="total-row"><th scope="row">Total do patrimônio líquido</th><td class="num">{{ money(r.balanco.patrimonioLiquido.total) }}</td></tr>
+                    <tr class="grand-total-row"><th scope="row">Total do passivo + patrimônio líquido</th><td class="num">{{ money(r.balanco.totalPassivoMaisPatrimonioLiquido) }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 4. DRE -->
+        <section class="doc-section" aria-labelledby="dre-title">
+            <h2 id="dre-title" class="section-title">4. Demonstração do resultado (DRE)</h2>
+            <p class="doc-note">{{ dateText(r.dre.periodo.dataInicio) }} a {{ dateText(r.dre.periodo.dataFim) }}.</p>
+            <table class="table doc-table">
+                <thead>
+                    <tr><th scope="col">Linha da DRE</th><th scope="col" class="num">Valor</th><th scope="col" class="num">% da receita líquida</th></tr>
+                </thead>
+                <tbody>
+                    @for (line of r.dre.linhas; track line.codigo) {
+                        <tr [class.subgroup-row]="line.tipo === 'GRUPO'"
+                            [class.total-row]="line.tipo === 'SUBTOTAL' && line.codigo !== 'RESULTADO_LIQUIDO'"
+                            [class.grand-total-row]="line.codigo === 'RESULTADO_LIQUIDO'">
+                            <th scope="row">{{ line.codigo === 'RESULTADO_LIQUIDO' ? resultLabels[r.dre.tipoResultado] : line.descricao }}</th>
+                            <td class="num">{{ money(line.valor) }}</td>
+                            <td class="num">{{ percent(line.percentualReceitaLiquida) }}</td>
+                        </tr>
+                        @if (line.tipo === 'GRUPO') {
+                            @for (account of line.contas; track account.codigo) {
+                                <tr class="account-row"><th scope="row">{{ account.codigo }} · {{ account.nome }}</th><td class="num">{{ money(account.valor) }}</td><td class="num">—</td></tr>
+                            }
+                        }
+                    } @empty {
+                        <tr><td colspan="3" class="empty">Nenhum resultado no período.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 5. Controle de estoque -->
+        <section class="doc-section" aria-labelledby="stock-title">
+            <h2 id="stock-title" class="section-title">5. Controle de estoque</h2>
+            <h3 class="account-title">Posição de estoque em {{ dateText(r.estoque.dataBase) }}</h3>
+            @if (r.estoque.itens.length) {
+                <table class="table doc-table">
+                    <thead>
+                        <tr><th scope="col">Código</th><th scope="col">Produto</th><th scope="col" class="num">Quantidade</th><th scope="col" class="num">Custo médio</th><th scope="col" class="num">Valor total</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (item of r.estoque.itens; track item.produtoId) {
+                            <tr>
+                                <td>{{ item.codigo }}</td>
+                                <td>{{ item.nome }}{{ item.abaixoDoMinimo ? ' (abaixo do mínimo)' : '' }}</td>
+                                <td class="num">{{ quantity(item.quantidade) }} {{ item.unidade }}</td>
+                                <td class="num">{{ money(item.custoMedio) }}</td>
+                                <td class="num">{{ money(item.valorTotal) }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row"><th scope="row" colspan="4">Valor total em estoque</th><td class="num">{{ money(r.estoque.totalGeral) }}</td></tr>
+                    </tfoot>
+                </table>
+                <p class="doc-note">
+                    @if (r.estoque.conciliacao.contaEstoques; as conta) {
+                        Conta contábil {{ conta.codigo }} (Estoques): {{ money(conta.saldo) }}.
+                    }
+                    {{ r.estoque.conciliacao.conciliado ? 'Estoque conciliado com a contabilidade.' : 'Diferença de ' + money(r.estoque.conciliacao.diferenca) + ' entre o estoque e a contabilidade.' }}
+                </p>
+
+                @for (k of r.kardex; track k.produto.id) {
+                    <div class="ledger-account">
+                        <h3 class="account-title">Kardex · {{ k.produto.codigo }} · {{ k.produto.nome }}</h3>
+                        <table class="table doc-table kardex">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Data</th><th scope="col">Operação</th>
+                                    <th scope="col" class="num">Entrada</th><th scope="col" class="num">Saída</th>
+                                    <th scope="col" class="num">Saldo (qtd.)</th><th scope="col" class="num">Custo médio</th><th scope="col" class="num">Saldo (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="muted-row"><td colspan="4">Saldo inicial</td><td class="num">{{ quantity(k.saldoInicial.quantidade) }}</td><td></td><td class="num">{{ money(k.saldoInicial.valorTotal) }}</td></tr>
+                                @for (move of k.movimentos; track move.id) {
+                                    <tr>
+                                        <td>{{ dateText(move.data) }}</td>
+                                        <td>{{ movementLabels[move.tipo] }}</td>
+                                        <td class="num flow">
+                                            @if (move.entrada; as e) { {{ quantity(e.quantidade) }} × {{ money(e.custoUnitario) }} = {{ money(e.custoTotal) }} }
+                                        </td>
+                                        <td class="num flow">
+                                            @if (move.saida; as s) { {{ quantity(s.quantidade) }} × {{ money(s.custoUnitario) }} = {{ money(s.custoTotal) }} }
+                                        </td>
+                                        <td class="num">{{ quantity(move.saldo.quantidade) }}</td>
+                                        <td class="num">{{ money(move.saldo.custoMedio) }}</td>
+                                        <td class="num">{{ money(move.saldo.valorTotal) }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="total-row">
+                                    <th scope="row" colspan="2">Totais</th>
+                                    <td class="num">{{ quantity(k.totais.entradas.quantidade) }} · {{ money(k.totais.entradas.custoTotal) }}</td>
+                                    <td class="num">{{ quantity(k.totais.saidas.quantidade) }} · {{ money(k.totais.saidas.custoTotal) }}</td>
+                                    <td class="num">{{ quantity(k.saldoFinal.quantidade) }}</td>
+                                    <td class="num">{{ money(k.saldoFinal.custoMedio) }}</td>
+                                    <td class="num">{{ money(k.saldoFinal.valorTotal) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+            } @else {
+                <p class="empty">Nenhum produto com movimentação no estoque.</p>
+            }
+        </section>
+
+        <!-- 6. Controle de ativo -->
+        <section class="doc-section" aria-labelledby="assets-title">
+            <h2 id="assets-title" class="section-title">6. Controle de ativo</h2>
+            <p class="doc-note">Bens do ativo imobilizado em {{ dateText(r.ativo.dataBase) }}, incluindo os baixados.</p>
+            @if (r.ativo.itens.length) {
+                <table class="table doc-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th><th scope="col">Bem</th><th scope="col">Conta</th><th scope="col">Aquisição</th>
+                            <th scope="col" class="num">Valor de aquisição</th><th scope="col" class="num">Depreciação acumulada</th><th scope="col" class="num">Valor contábil</th><th scope="col">Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of r.ativo.itens; track item.ativoId) {
+                            <tr>
+                                <td>{{ item.codigo }}</td>
+                                <td>{{ item.nome }}</td>
+                                <td>{{ item.conta ? item.conta.codigo + ' · ' + item.conta.nome : '—' }}</td>
+                                <td>{{ dateText(item.dataAquisicao) }}</td>
+                                <td class="num">{{ money(item.valorAquisicao) }}</td>
+                                <td class="num">{{ money(item.depreciacaoAcumulada) }}</td>
+                                <td class="num">{{ money(item.valorContabil) }}</td>
+                                <td>{{ item.status === 'EM_USO' ? 'Em uso' : 'Baixado' }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <th scope="row" colspan="4">Totais</th>
+                            <td class="num">{{ money(r.ativo.totais.valorAquisicao) }}</td>
+                            <td class="num">{{ money(r.ativo.totais.depreciacaoAcumulada) }}</td>
+                            <td class="num">{{ money(r.ativo.totais.valorContabil) }}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p class="doc-note">
+                    {{ r.ativo.conciliacao.conciliado ? 'Cadastro de bens conciliado com a contabilidade.' : 'Diferença de ' + money(r.ativo.conciliacao.diferenca) + ' entre o cadastro de bens e a contabilidade.' }}
+                </p>
+            } @else {
+                <p class="empty">Nenhum bem do ativo cadastrado.</p>
+            }
+        </section>
+
+        <footer class="doc-foot">Gerado pelo Billy em {{ generatedAt() }} · {{ companyName }}</footer>
+    </article>
+}
