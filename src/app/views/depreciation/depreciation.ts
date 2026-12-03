@@ -53,9 +53,19 @@ export class Depreciation implements OnInit {
   readonly reverseSaving = signal(false);
   readonly reverseError = signal('');
 
+  /** Meses anteriores ainda sem depreciação: a API só aceita lançar em ordem. */
+  readonly pending = computed(() => {
+    const items = this.simulation()?.pendentes ?? [];
+    if (!items.length) return null;
+    const first = items.flatMap((item) => item.competencias).sort()[0];
+    return { first, assets: items.map((item) => item.codigo) };
+  });
+
   readonly canProcess = computed(() => {
     const simulation = this.simulation();
-    return !!simulation && !simulation.jaProcessada && simulation.itens.length > 0 && !this.processing();
+    return (
+      !!simulation && !simulation.jaProcessada && simulation.itens.length > 0 && !this.pending() && !this.processing()
+    );
   });
 
   /** Competência mais recente processada: a única que a API deixa estornar. */
