@@ -40,6 +40,15 @@
                     <p>A depreciação deste mês já foi processada. Para refazer, estorne o mês no histórico abaixo (só o mais recente pode ser estornado).</p>
                 </div>
             </div>
+        } @else if (pending(); as pend) {
+            <div class="state">
+                <i class="bi bi-calendar-event state-icon" aria-hidden="true"></i>
+                <div>
+                    <h2 class="state-title">Antes de {{ longPeriod(sim.competencia) }}, lance {{ longPeriod(pend.first) }}</h2>
+                    <p>A depreciação é lançada mês a mês, em ordem. {{ pend.assets.length === 1 ? 'O bem' : 'Os bens' }} {{ pend.assets.join(', ') }} {{ pend.assets.length === 1 ? 'ainda não foi depreciado' : 'ainda não foram depreciados' }} em meses anteriores.</p>
+                    <button type="button" class="btn btn-billy btn-sm" (click)="onPeriodChange(pend.first)">Ir para {{ longPeriod(pend.first) }}</button>
+                </div>
+            </div>
         } @else if (!sim.itens.length) {
             <div class="state">
                 <i class="bi bi-calendar-check state-icon" aria-hidden="true"></i>

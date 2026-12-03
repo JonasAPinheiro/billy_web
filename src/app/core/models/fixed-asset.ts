@@ -120,6 +120,8 @@ export interface DepreciationSimulation {
   itens: DepreciationItem[];
   totalDepreciacao: string;
   partidasPrevistas: { contaCodigo: string; contaNome: string; tipo: 'DEBITO' | 'CREDITO'; valor: string }[];
+  /** Bens com meses anteriores ainda não depreciados (competências "AAAA-MM", em ordem). */
+  pendentes?: { codigo: string; competencias: string[] }[];
 }
 
 export interface DepreciationProcessResult {
